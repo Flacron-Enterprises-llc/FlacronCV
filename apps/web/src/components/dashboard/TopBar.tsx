@@ -8,6 +8,7 @@ import { Link, useRouter } from '@/i18n/routing';
 import { useTranslations } from 'next-intl';
 import LanguageSwitcher from '@/components/shared/LanguageSwitcher';
 import Logo from '@/components/ui/Logo';
+import UserAvatar from '@/components/ui/UserAvatar';
 
 export type TopBarArea = 'dashboard' | 'admin' | 'crm';
 
@@ -20,8 +21,12 @@ interface TopBarProps {
   area?: TopBarArea;
 }
 
-const AREA_HOME: Record<TopBarArea, '/dashboard' | '/admin' | '/crm'> = {
-  dashboard: '/dashboard',
+// The user dashboard's logo goes to the public home page, as on every other
+// FlacronCV page (QA BUG-10: linking to /dashboard did nothing visible while on
+// the dashboard). The dashboard stays one click away (sidebar, home "Dashboard"
+// button). Staff areas keep their own home.
+const AREA_HOME: Record<TopBarArea, '/' | '/admin' | '/crm'> = {
+  dashboard: '/',
   admin: '/admin',
   crm: '/crm',
 };
@@ -49,7 +54,6 @@ export default function TopBar({ onMenuClick, area = 'dashboard' }: TopBarProps)
   };
 
   const displayName = getDisplayName();
-  const initial = displayName[0]?.toUpperCase() || 'U';
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -142,9 +146,11 @@ export default function TopBar({ onMenuClick, area = 'dashboard' }: TopBarProps)
             aria-haspopup="true"
             aria-expanded={dropdownOpen}
           >
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-100 text-sm font-bold text-brand-700 dark:bg-brand-900 dark:text-brand-300">
-              {initial}
-            </div>
+            <UserAvatar
+              photoURL={user?.photoURL}
+              name={displayName}
+              className="h-8 w-8 bg-brand-100 text-sm font-bold text-brand-700 dark:bg-brand-900 dark:text-brand-300"
+            />
             <span className="hidden max-w-[8rem] truncate text-sm font-medium text-stone-300 sm:block dark:text-stone-300">
               {displayName}
             </span>

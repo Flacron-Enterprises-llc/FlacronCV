@@ -240,8 +240,9 @@
     "back_to_login": "Zurück zur Anmeldung",
     "panel_title": "Gestalte deine Zukunft mit KI-gestützten Lebensläufen",
     "panel_subtitle": "Erstelle in Minuten einen ausgefeilten Lebenslauf und ein Anschreiben und bewirb dich von deiner besten Seite.",
-    "password_hint": "Mindestens 8 Zeichen",
+    "password_hint": "Mindestens 8 Zeichen, Groß- und Kleinbuchstaben, eine Zahl und ein Sonderzeichen",
     "password_min": "Dein Passwort braucht mindestens 8 Zeichen.",
+    "password_missing": "Deinem Passwort fehlt noch: {missing}.",
     "name_placeholder": "Dein vollständiger Name",
     "forgot_sent_title": "Prüfe dein E-Mail-Postfach",
     "forgot_sent_desc": "Falls ein Konto für {email} existiert, ist ein Link zum Zurücksetzen unterwegs. Das kann ein bis zwei Minuten dauern.",
@@ -1398,7 +1399,11 @@
     "missing_keywords": "Fehlende Schlüsselwörter",
     "none_missing": "Keine wichtigen Schlüsselwörter fehlen — super!",
     "suggestions": "Verbesserungsvorschläge",
-    "check_again": "Andere Stelle prüfen"
+    "check_again": "Andere Stelle prüfen",
+    "cv_label": "Zu prüfender Lebenslauf",
+    "cv_current": "{title} (gerade geöffnet)",
+    "cv_untitled": "Unbenannter Lebenslauf",
+    "cv_option": "{title} · aktualisiert {date}"
   },
   "template_picker": {
     "step_details": "Lebenslauf-Details",

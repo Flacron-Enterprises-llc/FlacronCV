@@ -18,7 +18,7 @@ import GoogleIcon from '@/components/shared/GoogleIcon';
 import { AuthDivider, AuthFeatureRow, AuthHeading, AUTH_PRIMARY_BTN, AUTH_SECONDARY_BTN } from '@/components/auth/AuthBits';
 import { Lock, Mail, ShieldCheck, User } from 'lucide-react';
 import PasswordStrength, { EmailSuggestion } from '@/components/auth/PasswordStrength';
-import { passwordStrength, suggestEmail } from '@/lib/auth-quality';
+import { missingRequirements, passwordStrength, suggestEmail } from '@/lib/auth-quality';
 import LegalAcceptanceModal, { legalDocLinks } from '@/components/auth/LegalAcceptanceModal';
 import { toast } from 'sonner';
 import { track } from '@/lib/analytics';
@@ -44,7 +44,7 @@ function RegisterForm(): React.JSX.Element {
   const signupStarted = useRef(false);
   // Errors about a specific field are shown under it (aria-describedby), not
   // only in a toast. Everything else (network, rate limit…) stays a toast.
-  const [fieldError, setFieldError] = useState<{ field: 'email' | 'password'; key: string } | null>(null);
+  const [fieldError, setFieldError] = useState<{ field: 'email' | 'password'; key: string; values?: Record<string, string> } | null>(null);
   // As on login: no native GET submit (password in the URL) before hydration.
   const hydrated = useHydrated();
   // Guessable from this person's own details? (name, the part of the email before @)
@@ -90,8 +90,15 @@ function RegisterForm(): React.JSX.Element {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setFieldError(null);
-    if (!strength.acceptable) {
-      setFieldError({ field: 'password', key: strength.checks.length ? 'password_common' : 'password_min' });
+    // Enforce every requirement the checklist shows, not only the length.
+    if (strength.common) {
+      setFieldError({ field: 'password', key: 'password_common' });
+      return;
+    }
+    const missing = missingRequirements(strength);
+    if (missing.length > 0) {
+      const label = { length: 'req_length', mixedCase: 'req_case', number: 'req_number', symbol: 'req_symbol' } as const;
+      setFieldError({ field: 'password', key: 'password_missing', values: { missing: missing.map((k) => t(label[k])).join(', ') } });
       return;
     }
     setPendingSignup('password');
@@ -217,7 +224,7 @@ function RegisterForm(): React.JSX.Element {
             setPassword(e.target.value);
             setFieldError(null);
           }}
-          error={fieldError?.field === 'password' ? t(fieldError.key) : undefined}
+          error={fieldError?.field === 'password' ? t(fieldError.key, fieldError.values) : undefined}
           placeholder="••••••••"
           hint={password ? undefined : t('password_hint')}
           aria-describedby={password ? 'password-strength' : undefined}

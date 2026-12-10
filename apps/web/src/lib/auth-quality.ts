@@ -80,6 +80,18 @@ export function passwordStrength(password: string, context: string[] = []): Pass
   return { level, checks, common, acceptable: checks.length && !common };
 }
 
+/** Display order of the requirement checklist shown under the password field. */
+export const PASSWORD_REQUIREMENTS: ReadonlyArray<keyof PasswordChecks> = ['length', 'mixedCase', 'number', 'symbol'];
+
+/**
+ * The listed requirements this password still misses. Sign-up enforces every
+ * requirement it shows the user — an empty array means all are met. (Kept out
+ * of `passwordStrength` so its result stays identical to the mobile copy.)
+ */
+export function missingRequirements(strength: PasswordStrength): Array<keyof PasswordChecks> {
+  return PASSWORD_REQUIREMENTS.filter((key) => !strength.checks[key]);
+}
+
 const PROVIDERS = [
   'gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'icloud.com', 'live.com', 'aol.com',
   'protonmail.com', 'proton.me', 'msn.com', 'yandex.com', 'gmx.com', 'gmx.de', 'web.de', 'mail.com',

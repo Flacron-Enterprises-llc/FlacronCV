@@ -46,6 +46,7 @@ export class AuthService {
   ) {
     const ref = this.firebaseAdmin.firestore.collection('users').doc(uid);
     let user = await this.usersService.findById(uid);
+    let verificationEmailFailed = false;
 
     if (!user) {
       // ── New user ─────────────────────────────────────────────────────────
@@ -97,11 +98,16 @@ export class AuthService {
           this.logger.error(`Welcome email failed for uid ${uid}`, err),
         );
       } else {
-        // Email/password signup — send verification first, welcome comes after they verify
+        // Email/password signup — send verification first, welcome comes after they verify.
+        // Awaited so the response can say when it did not go out: the client then
+        // has Firebase send it instead, and sign-up never ends without an email.
         await ref.update({ welcomeEmailSent: false });
-        this.generateAndSendVerification(uid, email, user.displayName).catch((err) =>
-          this.logger.error(`Verification email failed for uid ${uid}`, err),
-        );
+        try {
+          await this.generateAndSendVerification(uid, email, user.displayName);
+        } catch (err) {
+          verificationEmailFailed = true;
+          this.logger.error(`Verification email failed for uid ${uid}`, err);
+        }
       }
 
       // `/auth/verify` is the first authenticated call every client makes after
@@ -172,7 +178,7 @@ export class AuthService {
       }
     }
 
-    return user;
+    return verificationEmailFailed ? { ...user, verificationEmailFailed } : user;
   }
 
   /** Minimum gap between syncs before one counts as a new session. */

@@ -240,8 +240,9 @@
     "back_to_login": "Back to login",
     "panel_title": "Build your future with AI-powered CVs",
     "panel_subtitle": "Build a polished CV and cover letter in minutes, and put your strongest application forward.",
-    "password_hint": "At least 8 characters",
+    "password_hint": "At least 8 characters, upper and lower case, a number and a symbol",
     "password_min": "Your password needs at least 8 characters.",
+    "password_missing": "Your password still needs: {missing}.",
     "name_placeholder": "Your full name",
     "forgot_sent_title": "Check your email",
     "forgot_sent_desc": "If an account exists for {email}, a password reset link is on its way. It can take a minute or two to arrive.",
@@ -1398,7 +1399,11 @@
     "missing_keywords": "Missing keywords",
     "none_missing": "No critical keywords missing — great!",
     "suggestions": "Suggestions to improve",
-    "check_again": "Check another job"
+    "check_again": "Check another job",
+    "cv_label": "CV to check",
+    "cv_current": "{title} (open now)",
+    "cv_untitled": "Untitled CV",
+    "cv_option": "{title} · updated {date}"
   },
   "template_picker": {
     "step_details": "CV details",

@@ -29,6 +29,12 @@ const PENDING_CRED_KEY = 'flacroncv_pending_oauth_credential';
 export const GOOGLE_ERROR_KEY = 'flacroncv_google_error';
 
 import { api } from '@/lib/api';
+import {
+  resendVerificationEmail,
+  sendForgotPasswordEmail,
+  sendOwnPasswordReset,
+  sendSignupVerificationFallback,
+} from '@/lib/account-email';
 import { User } from '@flacroncv/shared-types';
 import { retryPendingLegalAcceptance } from '@/lib/legal-acceptance';
 import { createInFlight } from '@/lib/in-flight';
@@ -172,7 +178,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const syncUser = useCallback(
     async (fbUser: FirebaseUser): Promise<void> => {
       try {
-        const userData = await postVerify('verify', () => api.post<User>('/auth/verify'));
+        const { verificationEmailFailed, ...userData } = await postVerify('verify', () =>
+          api.post<User>('/auth/verify'),
+        );
+        sendSignupVerificationFallback(verificationEmailFailed, fbUser);
         setUser(userData);
         applyAccountTheme(userData);
         setDegraded(false);
@@ -382,20 +391,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [],
   );
 
-  // Anonymous "forgot password": the API answers the same whether or not the
-  // address has an account (and whether or not the email went out).
-  const resetPassword = async (email: string) => {
-    await api.post('/auth/reset-password', { email });
-  };
+  const resetPassword = (email: string) => sendForgotPasswordEmail(auth, email);
 
-  // Signed-in: the API reports a delivery failure, so Settings can say so.
-  const resetOwnPassword = async () => {
-    await api.post('/auth/me/reset-password');
-  };
+  // Signed-in: a delivery failure is reported, so Settings can say so.
+  const resetOwnPassword = () => sendOwnPasswordReset(auth, (path) => api.post(path));
 
-  const resendVerification = async () => {
-    await api.post('/auth/send-verification');
-  };
+  const resendVerification = () => resendVerificationEmail(auth, (path) => api.post(path));
 
   const refreshEmailVerified = async (): Promise<boolean> => {
     if (!auth?.currentUser) return false;

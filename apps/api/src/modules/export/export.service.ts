@@ -46,6 +46,18 @@ export function formatCVDate(value: unknown): string {
   return s;
 }
 
+/** A Firebase Storage download URL for a file under `avatars/{uid}/`. */
+export function isOwnAvatarUrl(raw: string, uid: string): boolean {
+  try {
+    const url = new URL(raw);
+    const path = decodeURIComponent(url.pathname);
+    const prefix = /^\/v0\/b\/[^/]+\/o\//.exec(path)?.[0];
+    return !!prefix && !!uid && path.startsWith(`${prefix}avatars/${uid}/`) && !path.includes('..');
+  } catch {
+    return false;
+  }
+}
+
 function hasText(v: unknown): v is string {
   return typeof v === 'string' && v.trim().length > 0;
 }
@@ -485,6 +497,28 @@ export class ExportService {
     await this.usersService.incrementUsage(userId, 'exportsThisMonth');
 
     return { downloadUrl: url, expiresAt: new Date(Date.now() + 60 * 60 * 1000) };
+  }
+
+  /**
+   * The photo of a CV the user owns, inlined as a data: URI (web PDF export).
+   * `photoURL` may be the editor's unsaved value, so it is accepted only when it
+   * is the CV's saved photo or a file in the user's own `avatars/{uid}/`
+   * folder — never an arbitrary Storage object. Null when unavailable.
+   */
+  async cvPhotoDataUriFor(cvId: string, userId: string, photoURL: unknown): Promise<{ dataUri: string | null }> {
+    const cv: any = await this.cvService.findByIdOrThrow(cvId, userId);
+    const saved = cv?.personalInfo?.photoURL;
+    const wanted = hasText(photoURL) ? photoURL : saved;
+    if (!hasText(wanted)) return { dataUri: null };
+    if (wanted !== saved && !isOwnAvatarUrl(wanted, userId)) return { dataUri: null };
+    try {
+      const result = await fetchCvPhoto(wanted);
+      if (result.ok) return { dataUri: cvPhotoDataUri({ data: result.data, contentType: result.contentType }) };
+      this.logger.warn(`CV photo not inlined for web export (${result.reason})`);
+    } catch {
+      this.logger.warn('CV photo not inlined for web export (unexpected)');
+    }
+    return { dataUri: null };
   }
 
   /**

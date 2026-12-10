@@ -132,6 +132,32 @@ describe('AuthService', () => {
       );
     });
 
+    it('flags the response when the verification email could not be sent', async () => {
+      const uid = 'new-uid-mailfail';
+      const email = 'fail@example.com';
+      mockUsersService.findById!.mockResolvedValue(null);
+      mockUsersService.create!.mockResolvedValue({ uid, email, displayName: 'F' } as any);
+      mockFirebaseAdmin.auth.generateEmailVerificationLink.mockResolvedValue('https://verify.link');
+      mockMailService.sendEmailVerificationEmail.mockRejectedValueOnce(new Error('SES AccessDenied'));
+      await (mockFirebaseAdmin.firestore as InMemoryFirestore).collection('users').doc(uid).set({ uid });
+
+      const result = await service.verifyAndSync(uid, email, 'F', false);
+
+      expect(result).toMatchObject({ uid, verificationEmailFailed: true });
+    });
+
+    it('does not flag the response when the verification email was sent', async () => {
+      const uid = 'new-uid-mailok';
+      mockUsersService.findById!.mockResolvedValue(null);
+      mockUsersService.create!.mockResolvedValue({ uid, email: 'ok@example.com', displayName: 'O' } as any);
+      mockFirebaseAdmin.auth.generateEmailVerificationLink.mockResolvedValue('https://verify.link');
+      await (mockFirebaseAdmin.firestore as InMemoryFirestore).collection('users').doc(uid).set({ uid });
+
+      const result = await service.verifyAndSync(uid, 'ok@example.com', 'O', false);
+
+      expect(result).not.toHaveProperty('verificationEmailFailed');
+    });
+
     it('updates lastLogin for a returning user', async () => {
       const uid = 'existing-uid';
       const existingUser = { uid, email: 'existing@example.com', displayName: 'Existing' };

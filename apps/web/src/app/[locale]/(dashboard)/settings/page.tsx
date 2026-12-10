@@ -2,7 +2,8 @@
 import React, { useRef } from 'react';
 
 import { useState, useEffect } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { isAllowed } from '@/lib/consent';
 import { Link, useRouter, usePathname } from '@/i18n/routing';
 import { useAuth } from '@/providers/AuthProvider';
 import { useTheme } from '@/providers/ThemeProvider';
@@ -62,6 +63,11 @@ export default function SettingsPage(): React.JSX.Element | null {
   const { setTheme } = useTheme();
   const router = useRouter();
   const pathname = usePathname();
+  // The language the page is actually shown in. The form starts from this,
+  // not from the stored account value: after a switch from the header (or a
+  // stale account record) the two can differ, and a later Save must never
+  // send the user back to a language they did not pick here.
+  const uiLocale = useLocale() as Locale;
   const queryClient = useQueryClient();
   const replayTour = useAppTourReplay();
 
@@ -144,13 +150,13 @@ export default function SettingsPage(): React.JSX.Element | null {
         website: user.profile?.website || '',
       });
       setPreferences({
-        language: user.preferences?.language || Locale.EN,
+        language: uiLocale || user.preferences?.language || Locale.EN,
         theme: user.preferences?.theme || Theme.SYSTEM,
         emailNotifications: user.preferences?.emailNotifications ?? true,
         marketingEmails: user.preferences?.marketingEmails ?? false,
       });
     }
-  }, [user]);
+  }, [user, uiLocale]);
 
   // Profile mutation
   const profileMutation = useMutation({
@@ -181,6 +187,32 @@ export default function SettingsPage(): React.JSX.Element | null {
     },
   });
 
+  // Show the app in another language now. Same as the header switcher: the
+  // browser copy needs Preferences consent; the URL locale does not.
+  const switchUiLanguage = (language: Locale) => {
+    if (isAllowed('preferences')) {
+      try { localStorage.setItem('flacroncv_locale', language); } catch {}
+    }
+    router.replace(pathname, { locale: language });
+  };
+
+  // Picking a language applies it at once (like Theme) and saves it to the
+  // account, instead of waiting for the Save button at the end of the card —
+  // which is why changing it used to look like it did nothing.
+  const languageMutation = useMutation({
+    mutationFn: (language: Locale) =>
+      api.patch<User>('/users/me/preferences', { language }),
+    onSuccess: (_, language) => {
+      queryClient.invalidateQueries({ queryKey: ['user'] });
+      void refreshUser();
+      switchUiLanguage(language);
+    },
+    onError: (error: Error) => {
+      setPreferences((p) => ({ ...p, language: uiLocale }));
+      toast.error(formatApiError(error, t('preferences.saveError')));
+    },
+  });
+
   // Preferences mutation
   const preferencesMutation = useMutation({
     mutationFn: (data: Partial<UserPreferences>) =>
@@ -188,15 +220,19 @@ export default function SettingsPage(): React.JSX.Element | null {
     onSuccess: (_, variables) => {
       toast.success(t('preferences.saveSuccess'));
       queryClient.invalidateQueries({ queryKey: ['user'] });
+      // Keep the account in memory current, or the form would be reset to
+      // the old values the next time it mounts (e.g. after a language switch).
+      void refreshUser();
 
       // Apply theme immediately
       if (variables.theme) {
         setTheme(variables.theme);
       }
 
-      // Apply language immediately (redirect to new locale)
-      if (variables.language) {
-        router.replace(pathname, { locale: variables.language });
+      // Switch only when the language actually changed: a Save for another
+      // preference must not reload the page in the same language.
+      if (variables.language && variables.language !== uiLocale) {
+        switchUiLanguage(variables.language);
       }
     },
     onError: (error: Error) => {
@@ -700,9 +736,12 @@ export default function SettingsPage(): React.JSX.Element | null {
             <select
               aria-label={t('preferences.language')}
               value={preferences.language}
-              onChange={(e) =>
-                setPreferences((p) => ({ ...p, language: e.target.value as Locale }))
-              }
+              disabled={languageMutation.isPending}
+              onChange={(e) => {
+                const next = e.target.value as Locale;
+                setPreferences((p) => ({ ...p, language: next }));
+                if (next !== uiLocale) languageMutation.mutate(next);
+              }}
               className="input-field w-full sm:w-44"
             >
               {languageOptions.map((option) => (

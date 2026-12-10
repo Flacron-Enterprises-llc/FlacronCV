@@ -240,8 +240,9 @@
     "back_to_login": "Volver al inicio de sesión",
     "panel_title": "Construye tu futuro con CVs impulsados por IA",
     "panel_subtitle": "Crea un CV y una carta de presentación impecables en minutos y presenta tu mejor candidatura.",
-    "password_hint": "Mínimo 8 caracteres",
+    "password_hint": "Mínimo 8 caracteres, mayúsculas y minúsculas, un número y un símbolo",
     "password_min": "Tu contraseña debe tener al menos 8 caracteres.",
+    "password_missing": "A tu contraseña todavía le falta: {missing}.",
     "name_placeholder": "Tu nombre completo",
     "forgot_sent_title": "Revisa tu correo",
     "forgot_sent_desc": "Si existe una cuenta para {email}, un enlace de restablecimiento va en camino. Puede tardar uno o dos minutos.",
@@ -1398,7 +1399,11 @@
     "missing_keywords": "Palabras clave faltantes",
     "none_missing": "No falta ninguna palabra clave importante: ¡genial!",
     "suggestions": "Sugerencias para mejorar",
-    "check_again": "Comprobar otro empleo"
+    "check_again": "Comprobar otro empleo",
+    "cv_label": "CV que quieres comprobar",
+    "cv_current": "{title} (abierto ahora)",
+    "cv_untitled": "CV sin título",
+    "cv_option": "{title} · actualizado {date}"
   },
   "template_picker": {
     "step_details": "Detalles del CV",

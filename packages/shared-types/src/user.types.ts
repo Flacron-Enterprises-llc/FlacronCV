@@ -173,6 +173,13 @@ export interface User {
   lastLoginAt: Date;
   isActive: boolean;
   deletedAt: Date | null;
+  /**
+   * Only on the `/auth/verify` response that created an email/password account,
+   * and only when the server could not send the verification email. The client
+   * then asks Firebase to send it, so sign-up never ends without an email.
+   * Never stored.
+   */
+  verificationEmailFailed?: boolean;
 }
 
 export interface CreateUserData {

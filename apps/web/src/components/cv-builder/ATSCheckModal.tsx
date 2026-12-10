@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useId } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCVStore } from '@/store/cv-store';
 import { useAuth } from '@/providers/AuthProvider';
@@ -13,10 +14,12 @@ import { useModalA11y } from '@/hooks/useModalA11y';
 import Button from '@/components/ui/Button';
 import UpgradeModal from '@/components/shared/UpgradeModal';
 import InAppWarning from '@/components/shared/InAppWarning';
-import { X, Target, RefreshCw, CheckCircle2, AlertCircle } from 'lucide-react';
+import { X, Target, RefreshCw, CheckCircle2, AlertCircle, ChevronDown } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAiFailureToast } from './useAiFailureToast';
-import { effectiveUsage, type UsageSubject } from '@flacroncv/shared-types';
+import { effectiveUsage, type UsageSubject, type CV, type CVSection } from '@flacroncv/shared-types';
+import { documentOptionLabels } from '@/components/jobs/document-option-labels';
+import { useFormatDate, useFormatDateTime } from '@/lib/use-format-date';
 
 interface ATSCheckModalProps {
   open: boolean;
@@ -66,6 +69,23 @@ export default function ATSCheckModal({ open, onClose }: ATSCheckModalProps) {
   const tw = useTranslations('in_app_warnings');
   const { cv, sections } = useCVStore();
   const { user, refreshUser } = useAuth();
+  const formatDate = useFormatDate();
+  const formatDateTime = useFormatDateTime();
+
+  // Which CV to score. Empty = the CV open in the editor (its live, possibly
+  // unsaved state); any other id is fetched from the API when analysing.
+  const [selectedCvId, setSelectedCvId] = useState('');
+  const { data: cvsData } = useQuery({
+    queryKey: ['cvs'],
+    queryFn: () => api.get<{ items: CV[] }>('/cvs?limit=100'),
+    enabled: open,
+  });
+  const otherCvs = (cvsData?.items ?? []).filter((c) => c.id !== cv?.id);
+  const cvLabels = documentOptionLabels(otherCvs, {
+    date: formatDate,
+    dateTime: (value) => formatDateTime(value),
+    label: (cvTitle, when) => t('cv_option', { title: cvTitle, date: when }),
+  });
 
   const [jobDescription, setJobDescription] = useState('');
   const [result, setResult] = useState<ATSResult | null>(null);
@@ -77,6 +97,7 @@ export default function ATSCheckModal({ open, onClose }: ATSCheckModalProps) {
     onClose();
     setResult(null);
     setJobDescription('');
+    setSelectedCvId('');
   };
   const dialogRef = useModalA11y<HTMLDivElement>(open, handleClose);
 
@@ -101,14 +122,23 @@ export default function ATSCheckModal({ open, onClose }: ATSCheckModalProps) {
     }
     if (!cv) return;
 
-    const cvContent = serializeCVToText(cv, sections);
-    if (!cvContent.trim()) {
-      toast.error(t('empty_cv'));
-      return;
-    }
-
     setIsAnalyzing(true);
     try {
+      let cvContent: string;
+      if (selectedCvId && selectedCvId !== cv.id) {
+        const [otherCv, otherSections] = await Promise.all([
+          api.get<CV>(`/cvs/${selectedCvId}`),
+          api.get<CVSection[]>(`/cvs/${selectedCvId}/sections`),
+        ]);
+        cvContent = serializeCVToText(otherCv, otherSections);
+      } else {
+        cvContent = serializeCVToText(cv, sections);
+      }
+      if (!cvContent.trim()) {
+        toast.error(t('empty_cv'));
+        return;
+      }
+
       const res = await api.post<{ content: string; provider: string }>('/ai/ats-check', {
         cvContent,
         jobDescription: jobDescription.trim(),
@@ -167,6 +197,30 @@ export default function ATSCheckModal({ open, onClose }: ATSCheckModalProps) {
             {!result ? (
               <>
                 <p className="text-sm text-stone-500 dark:text-stone-400">{t('subtitle')}</p>
+                <div>
+                  <label
+                    htmlFor="ats-cv"
+                    className="mb-1 block text-sm font-medium text-stone-700 dark:text-stone-300"
+                  >
+                    {t('cv_label')}
+                  </label>
+                  <div className="relative">
+                    <select
+                      id="ats-cv"
+                      value={selectedCvId}
+                      onChange={(e) => setSelectedCvId(e.target.value)}
+                      className="input-field appearance-none pe-10"
+                    >
+                      <option value="">{t('cv_current', { title: cv?.title?.trim() || t('cv_untitled') })}</option>
+                      {otherCvs.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {cvLabels.get(c.id) ?? c.title}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="pointer-events-none absolute end-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
+                  </div>
+                </div>
                 <div>
                   <label
                     htmlFor="ats-jd"

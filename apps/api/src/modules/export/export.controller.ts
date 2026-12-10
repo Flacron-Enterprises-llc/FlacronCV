@@ -40,6 +40,16 @@ export class ExportController {
     return this.exportService.previewCVHtml(id, user.uid, draft);
   }
 
+  /**
+   * The CV photo as a data: URI for the web PDF export. html2canvas cannot draw a
+   * Storage image the browser fetched without CORS, so the browser asks here when
+   * its own fetch fails. Ownership is checked; nothing is counted or recorded.
+   */
+  @Post('cvs/:id/photo')
+  async cvPhoto(@CurrentUser() user: FirebaseUser, @Param('id') id: string, @Body() body: { photoURL?: unknown }) {
+    return this.exportService.cvPhotoDataUriFor(id, user.uid, body?.photoURL);
+  }
+
   @Post('cvs/:id/export/pdf')
   async exportCVPdf(@CurrentUser() user: FirebaseUser, @Param('id') id: string) {
     const result = await this.exportService.exportCVToPDF(id, user.uid);

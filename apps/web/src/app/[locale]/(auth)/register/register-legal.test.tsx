@@ -112,6 +112,22 @@ describe('register legal gate (option A — modal before Auth)', () => {
     expect(screen.getByLabelText('Password')).toHaveAttribute('aria-invalid', 'true');
   });
 
+  it('blocks a password that misses a listed requirement and names it (QA BUG-02)', async () => {
+    const user = userEvent.setup();
+    renderRegister();
+    await user.type(screen.getByLabelText('Full Name'), 'Ada Lovelace');
+    await user.type(screen.getByLabelText('Email Address'), 'ada@example.com');
+    // Long and uncommon, but no upper case and no symbol.
+    await user.type(screen.getByLabelText('Password'), 'mangotree42river');
+    await user.click(screen.getByRole('button', { name: 'Create Account' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(register).not.toHaveBeenCalled();
+    expect(screen.getByLabelText('Password')).toHaveAttribute('aria-invalid', 'true');
+    expect(
+      screen.getByText(en.auth.password_missing.replace('{missing}', `${en.auth.req_case}, ${en.auth.req_symbol}`)),
+    ).toBeInTheDocument();
+  });
+
   it('offers a one-click fix for a mistyped email provider', async () => {
     const user = userEvent.setup();
     renderRegister();

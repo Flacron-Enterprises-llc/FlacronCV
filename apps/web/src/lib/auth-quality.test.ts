@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { passwordStrength, suggestEmail } from './auth-quality';
+import { missingRequirements, passwordStrength, suggestEmail } from './auth-quality';
 
 describe('passwordStrength', () => {
   it('scores an empty password as nothing, and short ones as at most weak', () => {
@@ -51,5 +51,17 @@ describe('suggestEmail', () => {
     for (const email of ['ada@gmail.com', 'ada@company.io', 'ada@acme.org', 'ada@', 'ada', '@gmail.com', 'ada@gmail', 'ada@mit.edu']) {
       expect([email, suggestEmail(email)]).toEqual([email, null]);
     }
+  });
+});
+
+describe('missingRequirements (QA BUG-02: sign-up enforces every listed rule)', () => {
+  it('lists each requirement the password misses, in checklist order', () => {
+    expect(missingRequirements(passwordStrength('mangotreeriver'))).toEqual(['mixedCase', 'number', 'symbol']);
+    expect(missingRequirements(passwordStrength('Mangotree42'))).toEqual(['symbol']);
+    expect(missingRequirements(passwordStrength('mango-tree-42'))).toEqual(['mixedCase']);
+    expect(missingRequirements(passwordStrength('Ab1!'))).toEqual(['length']);
+  });
+  it('is empty only when every requirement is met', () => {
+    expect(missingRequirements(passwordStrength('Mango-Tree-42'))).toEqual([]);
   });
 });

@@ -240,8 +240,9 @@
     "back_to_login": "Retour à la connexion",
     "panel_title": "Construisez votre avenir avec des CV propulsés par l’IA",
     "panel_subtitle": "Créez un CV et une lettre de motivation soignés en quelques minutes et présentez votre meilleure candidature.",
-    "password_hint": "Au moins 8 caractères",
+    "password_hint": "Au moins 8 caractères, majuscules et minuscules, un chiffre et un symbole",
     "password_min": "Votre mot de passe doit contenir au moins 8 caractères.",
+    "password_missing": "Il manque encore à votre mot de passe : {missing}.",
     "name_placeholder": "Votre nom complet",
     "forgot_sent_title": "Consultez vos emails",
     "forgot_sent_desc": "Si un compte existe pour {email}, un lien de réinitialisation est en route. Cela peut prendre une à deux minutes.",
@@ -1398,7 +1399,11 @@
     "missing_keywords": "Mots-clés manquants",
     "none_missing": "Aucun mot-clé essentiel manquant — parfait !",
     "suggestions": "Suggestions d'amélioration",
-    "check_again": "Vérifier une autre offre"
+    "check_again": "Vérifier une autre offre",
+    "cv_label": "CV à vérifier",
+    "cv_current": "{title} (ouvert)",
+    "cv_untitled": "CV sans titre",
+    "cv_option": "{title} · mis à jour le {date}"
   },
   "template_picker": {
     "step_details": "Détails du CV",

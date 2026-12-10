@@ -5,6 +5,21 @@ import { cvDocLabels, cvDocDir, formatDocDateRange, resolveCVDocumentLocale } fr
 import type { CLLabels } from '@/components/cover-letter/templates/types';
 import { renderLayout, SIDEBAR_LEFT_TYPES, type LayoutDescriptor } from '@/lib/render-layout';
 import { serializeCVToText } from '@/lib/serializeCV';
+import { inlineExportImages } from '@/lib/inline-export-images';
+
+/** Server-side photo fetch (no browser CORS involved). Null when unavailable. */
+async function fetchCvPhotoViaApi(cvId: string | undefined, photoURL: string): Promise<string | null> {
+  if (!cvId) return null;
+  try {
+    // Loaded lazily: the API client pulls in Firebase, which the export's
+    // pure helpers (and their tests) must not need.
+    const { api } = await import('@/lib/api');
+    const res = await api.post<{ dataUri: string | null }>(`/cvs/${cvId}/photo`, { photoURL }, { timeoutMs: 15_000 });
+    return res?.dataUri && res.dataUri.startsWith('data:image/') ? res.dataUri : null;
+  } catch {
+    return null;
+  }
+}
 import {
   EN_COVER_LETTER_LABELS, RTL_LETTER_LOCALES, coverLetterSalutation, coverLetterScaffold,
   formatLetterDate, htmlToParagraphs, paragraphDirection,
@@ -731,6 +746,9 @@ export async function exportToPDF(
   await new Promise((r) => setTimeout(r, 300));
 
   try {
+    // The CV photo is on Firebase Storage; html2canvas drops it unless it is
+    // inlined first (see inline-export-images.ts).
+    await inlineExportImages(clone, { serverFetch: (src) => fetchCvPhotoViaApi(cv.id, src) });
     const { pdf, pageCount } = await renderPaginatedPdf(clone);
 
     // Make the exported CV readable by applicant tracking systems without
