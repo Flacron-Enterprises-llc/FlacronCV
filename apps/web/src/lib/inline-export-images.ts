@@ -27,7 +27,13 @@ export async function blobToDataUrl(blob: Blob, type = blob.type): Promise<strin
 async function fetchAsDataUrl(src: string, fetchImpl: typeof fetch): Promise<string | null> {
   try {
     // no-store: never reuse the editor's opaque (non-CORS) cache entry.
-    const res = await fetchImpl(src, { mode: 'cors', cache: 'no-store', credentials: 'omit' });
+    const res = await fetchImpl(src, {
+      mode: 'cors',
+      cache: 'no-store',
+      credentials: 'omit',
+      // A hung Storage request must not hang the whole export.
+      signal: typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(5_000) : undefined,
+    });
     if (!res.ok) return null;
     const blob = await res.blob();
     const type = (blob.type || res.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();

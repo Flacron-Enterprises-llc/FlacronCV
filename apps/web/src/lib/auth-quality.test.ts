@@ -65,3 +65,11 @@ describe('missingRequirements (QA BUG-02: sign-up enforces every listed rule)', 
     expect(missingRequirements(passwordStrength('Mango-Tree-42'))).toEqual([]);
   });
 });
+
+describe('password rules beyond A–Z', () => {
+  it('counts accented capitals as upper case and not as a symbol', () => {
+    expect(passwordStrength('Ébène2026x').checks.mixedCase).toBe(true);
+    expect(passwordStrength('Ébène2026x').checks.symbol).toBe(false);
+    expect(missingRequirements(passwordStrength('Ébène2026x!'))).toEqual([]);
+  });
+});

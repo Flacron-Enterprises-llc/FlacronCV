@@ -84,6 +84,11 @@ export class MailService {
 
     this.client = new SESv2Client({
       region: this.config.get<string>('ses.region') || 'us-east-1',
+      // Bounded so a slow or unreachable SES fails well inside the web client's
+      // 15 s request limit: callers then fall back to Firebase's mailer instead
+      // of the browser timing out first (and possibly sending a second email).
+      maxAttempts: 2,
+      requestHandler: { connectionTimeout: 3_000, requestTimeout: 5_000 },
       // Explicit keys when provided; otherwise fall back to the default AWS
       // credential chain (instance role / task role) so production doesn't need
       // long-lived keys baked into env.
