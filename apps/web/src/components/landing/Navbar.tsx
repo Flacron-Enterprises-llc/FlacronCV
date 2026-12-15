@@ -8,6 +8,7 @@ import { useTheme } from '@/providers/ThemeProvider';
 import { Menu, X, Sun, Moon } from 'lucide-react';
 import Logo from '@/components/ui/Logo';
 import Button from '@/components/ui/Button';
+import UserAvatar from '@/components/ui/UserAvatar';
 import LanguageSwitcher from '@/components/shared/LanguageSwitcher';
 
 interface NavbarProps {
@@ -142,7 +143,12 @@ export default function Navbar({ logoVariant = 'on-dark' }: NavbarProps) {
             {resolvedTheme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
           </button>
           {user ? (
-            <Link href="/dashboard">
+            <Link href="/dashboard" className="flex items-center gap-2">
+              <UserAvatar
+                photoURL={user.photoURL}
+                name={user.displayName || user.email || ''}
+                className="h-9 w-9 bg-brand-100 text-sm font-bold text-brand-700 dark:bg-brand-900 dark:text-brand-300"
+              />
               <Button variant="primary" className="whitespace-nowrap">{t('nav.dashboard')}</Button>
             </Link>
           ) : (
