@@ -10,6 +10,7 @@ import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
 import { CORS_ALLOWED_HEADERS } from './cors-allowed-headers';
 import { assertLiveStripePricesConfigured } from './config/stripe-live-prices';
 import { checkStripeSecretKey, resolveAppId } from './config/stripe-app';
+import { frontendOrigins } from './config/configuration';
 
 function validateEnv() {
   const required = [
@@ -59,7 +60,8 @@ async function bootstrap() {
   app.use(helmet());
 
   // CORS configuration - dynamically validate origins
-  const frontendUrl = process.env.FRONTEND_URL?.replace(/\/$/, '');
+  // FRONTEND_URL may hold several origins, comma-separated: allow each one.
+  const frontendUrls = frontendOrigins(process.env.FRONTEND_URL);
   const extraOrigins = (process.env.ADDITIONAL_ORIGINS ?? '')
     .split(',')
     .map((o) => o.trim().replace(/\/$/, ''))
@@ -72,7 +74,7 @@ async function bootstrap() {
   // and ADDITIONAL_ORIGINS are allowed.
   const allowedOrigins = [
     ...(isProduction ? [] : ['http://localhost:3000', 'http://localhost:3001']),
-    frontendUrl,
+    ...frontendUrls,
     ...extraOrigins,
   ].filter(Boolean) as string[];
 

@@ -1,10 +1,26 @@
 import { resolveAppId } from './stripe-app';
 import { currentPlanPricesFromEnv } from '../modules/payment/plan-prices';
 
+/**
+ * FRONTEND_URL may list several origins, comma-separated (production has
+ * "https://www.flacroncv.com,https://flacroncv.com" so CORS accepts both).
+ * Links the API builds — email continue/dashboard links, Stripe return URLs,
+ * lead confirmations — need ONE base: the first entry, without a trailing slash.
+ */
+export function primaryFrontendUrl(raw: string | undefined): string | undefined {
+  const first = (raw ?? '').split(',').map((u) => u.trim()).find(Boolean);
+  return first?.replace(/\/+$/, '');
+}
+
+/** Every origin listed in FRONTEND_URL (for CORS). */
+export function frontendOrigins(raw: string | undefined): string[] {
+  return (raw ?? '').split(',').map((u) => u.trim().replace(/\/+$/, '')).filter(Boolean);
+}
+
 export default () => ({
   port: parseInt(process.env.PORT || '4000', 10),
   nodeEnv: process.env.NODE_ENV || 'development',
-  frontendUrl: process.env.FRONTEND_URL || 'http://localhost:3000',
+  frontendUrl: primaryFrontendUrl(process.env.FRONTEND_URL) || 'http://localhost:3000',
 
   firebase: {
     projectId: process.env.FIREBASE_PROJECT_ID,

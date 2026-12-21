@@ -1,6 +1,12 @@
 # FlacronCV API: move credentials to Secrets Manager and stop using FlacronAI's AWS key
 
-**Prepared, not executed.** This is the runbook for `docs/SECRETS_MANAGER_MIGRATION.md`, phases A and B in one revision.
+**Status 2026-12-21: the email part is done; the Secrets Manager part is not.**
+- FlacronAI's key `…MK5P` was dead (SES answered `UnrecognizedClientException`), so no API email was sent.
+- Created the task role `flacroncv-api-task` (no tags: the DeveloperAccess permission set cannot tag roles) with the inline policy `send-as-flacroncv` = `task-role-ses-policy.json`.
+- Revision `flacroncv-api:125` = `:124` with that task role and **without** `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`. Nothing else changed. Rollback: `update-service … --task-definition flacroncv-api:124`.
+- Still open: steps 1 (execution role), 2–3 (the secret) and the rotations below. Start step 2 from the **live** revision, not `:89`. Step 1's `create-role … --tags` fails for DeveloperAccess; drop `--tags`.
+
+**Prepared, not executed (except as noted above).** This is the runbook for `docs/SECRETS_MANAGER_MIGRATION.md`, phases A and B in one revision.
 - **Run it as:** an operator with IAM and ECS rights in account `482881544977`, region `us-east-1`.
 - **FlacronCV only:** it creates FlacronCV roles and one FlacronCV secret. It never edits `flacronai-ses`, FlacronAI's key, the shared `ecsTaskExecutionRole`, or any other application's resources.
 
