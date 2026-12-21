@@ -81,7 +81,7 @@ export default function SettingsScreen() {
   const router = useRouter();
   const replayTour = useAppTourReplay();
   const queryClient = useQueryClient();
-  const { user: authUser, logout, resetPassword, syncUser, userSyncError } = useAuthStore();
+  const { user: authUser, logout, resetOwnPassword, syncUser, userSyncError } = useAuthStore();
   const { data: user, error: userError, refetch } = useCurrentUser();
   const updatePreferences = useUpdatePreferences();
   const [pushBusy, setPushBusy] = useState(false);
@@ -178,7 +178,8 @@ export default function SettingsScreen() {
     if (sendingReset) return;
     setSendingReset(true);
     try {
-      const address = await sendPasswordResetToSelf(currentUser?.email, resetPassword);
+      // Signed-in route: a failed send is reported (the anonymous one stays silent).
+      const address = await sendPasswordResetToSelf(currentUser?.email, () => resetOwnPassword());
       Alert.alert(t('password.sentTitle'), t('password.sentBody', { email: address }));
     } catch (err) {
       Alert.alert(

@@ -23,6 +23,8 @@ vi.mock('@firebase/auth', () => ({
   signInWithEmailAndPassword: vi.fn(),
   signOut: vi.fn(),
   updateProfile: firebase.updateProfile,
+  sendEmailVerification: vi.fn(async () => undefined),
+  sendPasswordResetEmail: vi.fn(async () => undefined),
 }));
 vi.mock('../lib/firebase', () => ({ getFirebaseAuth: () => ({ currentUser: null, onAuthStateChanged: vi.fn() }) }));
 vi.mock('../lib/api', () => ({ api: { post: vi.fn(), get: vi.fn() } }));

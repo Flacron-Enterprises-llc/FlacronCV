@@ -20,6 +20,11 @@ import {
 } from '../lib/legal-acceptance';
 import { secureStore } from '../lib/secure-store';
 import { requestFailureMessage } from '../lib/api-errors';
+import {
+  resendVerificationEmail,
+  sendOwnPasswordReset,
+  sendSignupVerificationFallback,
+} from '../lib/account-email';
 import { t } from '../i18n';
 import { User } from '../types/user.types';
 
@@ -121,6 +126,8 @@ interface AuthState {
   register: (email: string, password: string, displayName: string) => Promise<void>;
   logout: () => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
+  /** Settings → change password: reset link to the signed-in address (failures are reported). */
+  resetOwnPassword: () => Promise<void>;
   resendVerification: () => Promise<void>;
   /** Reload Firebase user + force token refresh / syncUser. Returns emailVerified. */
   confirmEmailVerified: () => Promise<boolean>;
@@ -233,7 +240,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       set({ legalGate: true });
       await updateProfile(credential.user, { displayName });
       // Verification email is sent by POST /auth/verify → SES (same as web).
-      // Do not also call Firebase sendEmailVerification — that was a second email.
+      // Firebase's mailer sends it only when that response says SES failed
+      // (`verificationEmailFailed`) — never both, so no second email.
       const token = await credential.user.getIdToken();
       await secureStore.setAuthToken(token);
 
@@ -241,7 +249,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       // exist; the screen must still record legal and open the dashboard
       // (userSyncError / retry). Throwing here skipped finishAcceptance.
       try {
-        await api.post('/auth/verify');
+        const synced = await api.post<{ verificationEmailFailed?: boolean } | null>('/auth/verify');
+        sendSignupVerificationFallback(synced?.verificationEmailFailed, credential.user);
       } catch (verifyErr: unknown) {
         const message = requestFailureMessage(
           verifyErr,
@@ -313,10 +322,18 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
   },
 
+  resetOwnPassword: async () => {
+    try {
+      await sendOwnPasswordReset((path) => api.post(path), getFirebaseAuth());
+    } catch (err: unknown) {
+      throw new Error(requestFailureMessage(err, t('auth.store.resetEmailFailed')));
+    }
+  },
+
   resendVerification: async () => {
     set({ isLoading: true, error: null });
     try {
-      await api.post('/auth/send-verification');
+      await resendVerificationEmail((path) => api.post(path), getFirebaseAuth().currentUser);
     } catch (err: unknown) {
       // API route — Nest message / network, not Firebase Auth codes.
       // Rethrow the original error so callers can branch on HTTP status (e.g. 429).
@@ -353,8 +370,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       const token = await firebaseUser.getIdToken(true);
       await secureStore.setAuthToken(token);
 
-      const user = await api.post<User>('/auth/verify');
-      set({ user, userSyncError: null });
+      // `verificationEmailFailed` is response-only (never stored on the user).
+      const synced = await api.post<(User & { verificationEmailFailed?: boolean }) | null>('/auth/verify');
+      sendSignupVerificationFallback(synced?.verificationEmailFailed, firebaseUser);
+      const user = synced ? { ...synced } : synced;
+      if (user) delete user.verificationEmailFailed;
+      set({ user: user as User, userSyncError: null });
       const acceptedPending = await retryPendingLegalAcceptance();
       if (acceptedPending) {
         set({ legalGate: false });

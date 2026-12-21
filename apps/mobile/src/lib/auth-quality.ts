@@ -52,9 +52,10 @@ function isSequenceOrRepeat(value: string): boolean {
 export function passwordStrength(password: string, context: string[] = []): PasswordStrength {
   const checks: PasswordChecks = {
     length: password.length >= MIN_PASSWORD_LENGTH,
-    mixedCase: /[a-z]/.test(password) && /[A-Z]/.test(password),
-    number: /\d/.test(password),
-    symbol: /[^A-Za-z0-9]/.test(password),
+    // Any cased script counts (É, Ä, Ж), not only A–Z.
+    mixedCase: /\p{Ll}/u.test(password) && /\p{Lu}/u.test(password),
+    number: /\p{N}/u.test(password),
+    symbol: /[^\p{L}\p{N}]/u.test(password),
   };
   const lower = password.toLowerCase();
   const core = lower.replace(/[\d\W_]+$/u, '').replace(/^[\d\W_]+/u, '');
@@ -78,6 +79,18 @@ export function passwordStrength(password: string, context: string[] = []): Pass
     level = Math.max(1, Math.min(4, score)) as StrengthLevel;
   }
   return { level, checks, common, acceptable: checks.length && !common };
+}
+
+/** Display order of the requirement checklist shown under the password field. */
+export const PASSWORD_REQUIREMENTS: readonly (keyof PasswordChecks)[] = ['length', 'mixedCase', 'number', 'symbol'];
+
+/**
+ * The listed requirements this password still misses. Sign-up enforces every
+ * requirement it shows the user — an empty array means all are met (QA BUG-02,
+ * same rule as the website).
+ */
+export function missingRequirements(strength: PasswordStrength): (keyof PasswordChecks)[] {
+  return PASSWORD_REQUIREMENTS.filter((key) => !strength.checks[key]);
 }
 
 const PROVIDERS = [

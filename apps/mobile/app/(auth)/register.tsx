@@ -32,10 +32,18 @@ import {
 import { getFirebaseAuth } from '../../src/lib/firebase';
 import { useAuthStore, type AppleSignInResult } from '../../src/store/auth-store';
 import { EmailSuggestion, PasswordStrengthMeter } from '../../src/components/auth/PasswordStrength';
-import { passwordStrength, suggestEmail } from '../../src/lib/auth-quality';
+import { missingRequirements, passwordStrength, suggestEmail, type PasswordChecks } from '../../src/lib/auth-quality';
 import { colors } from '../../src/theme/colors';
 
 WebBrowser.maybeCompleteAuthSession();
+
+/** The checklist labels under the password field (auth namespace). */
+const REQUIREMENT_LABEL: Record<keyof PasswordChecks, string> = {
+  length: 'strength.length',
+  mixedCase: 'strength.case',
+  number: 'strength.number',
+  symbol: 'strength.symbol',
+};
 
 /** `t` is the `auth` namespace translator. */
 const makeSchema = (t: TFunction) =>
@@ -46,9 +54,22 @@ const makeSchema = (t: TFunction) =>
       password: z.string().min(8, t('validation.passwordMin8')),
       confirmPassword: z.string(),
     })
-    .refine((d) => passwordStrength(d.password, guessableWords(d.displayName, d.email)).acceptable || d.password.length < 8, {
-      message: t('validation.passwordCommon'),
-      path: ['password'],
+    .superRefine((d, ctx) => {
+      if (d.password.length < 8) return; // `min(8)` above already says so
+      const strength = passwordStrength(d.password, guessableWords(d.displayName, d.email));
+      if (strength.common) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: t('validation.passwordCommon'), path: ['password'] });
+        return;
+      }
+      // Every requirement the checklist shows is enforced (QA BUG-02, same as the website).
+      const missing = missingRequirements(strength);
+      if (missing.length > 0) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: t('validation.passwordMissing', { missing: missing.map((k) => t(REQUIREMENT_LABEL[k])).join(', ') }),
+          path: ['password'],
+        });
+      }
     })
     .refine((d) => d.password === d.confirmPassword, {
       message: t('validation.passwordsMismatch'),

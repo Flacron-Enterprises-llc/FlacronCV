@@ -14,6 +14,7 @@ import { AnnouncementBanner } from '../../src/components/app/AnnouncementBanner'
 import { PaymentIssueNotice } from '../../src/components/app/PaymentIssueNotice';
 import { RecentDocuments } from '../../src/components/dashboard/RecentDocuments';
 import { StatsCard } from '../../src/components/dashboard/StatsCard';
+import { Avatar } from '../../src/components/ui/Avatar';
 import { ErrorState } from '../../src/components/ui/ErrorState';
 import { useAuthStore } from '../../src/store/auth-store';
 import { useCVList } from '../../src/hooks/useCVs';
@@ -147,6 +148,21 @@ export default function DashboardScreen() {
         {/* Hero — navy brand card: greeting, plan and this month's credits */}
         <View className="bg-navy px-5 pb-7 rounded-b-[32px]" style={{ paddingTop: insets.top + 14 }}>
           <View className="flex-row items-start justify-between">
+            {/* Account photo (or initials), as in the website's header (QA BUG-05). */}
+            <TouchableOpacity
+              onPress={() => router.push('/(dashboard)/settings/profile')}
+              accessibilityRole="button"
+              accessibilityLabel={ts('menu.profile')}
+              activeOpacity={0.7}
+              className="me-3 mt-1 rounded-full border-2 border-white/30"
+            >
+              <Avatar
+                photoURL={user?.photoURL}
+                name={user?.displayName ?? 'U'}
+                size={44}
+                textClassName="text-brand-700 text-base font-black"
+              />
+            </TouchableOpacity>
             <View className="flex-1 pe-3">
               <Text className="text-[13px] font-semibold uppercase tracking-wider text-brand-300">FlacronCV</Text>
               <Text className="mt-1 text-2xl font-black text-white" numberOfLines={2} accessibilityRole="header">
