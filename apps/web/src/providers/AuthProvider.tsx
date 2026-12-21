@@ -31,7 +31,6 @@ export const GOOGLE_ERROR_KEY = 'flacroncv_google_error';
 import { api } from '@/lib/api';
 import {
   resendVerificationEmail,
-  sendForgotPasswordEmail,
   sendOwnPasswordReset,
   sendSignupVerificationFallback,
 } from '@/lib/account-email';
@@ -391,7 +390,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [],
   );
 
-  const resetPassword = (email: string) => sendForgotPasswordEmail(auth, email);
+  // Anonymous "forgot password": the API sends the FlacronCV-branded email and
+  // answers the same whether or not the address has an account. (It went
+  // through Firebase's mailer directly while the API's SES key was dead —
+  // fixed 2026-12-21 — so this is the API path again: throttled and audited.)
+  const resetPassword = async (email: string) => {
+    await api.post('/auth/reset-password', { email });
+  };
 
   // Signed-in: a delivery failure is reported, so Settings can say so.
   const resetOwnPassword = () => sendOwnPasswordReset(auth, (path) => api.post(path));

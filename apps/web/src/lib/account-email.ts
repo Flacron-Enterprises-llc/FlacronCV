@@ -44,24 +44,6 @@ export async function sendOwnPasswordReset(auth: Auth | null | undefined, post: 
 }
 
 /**
- * Anonymous "forgot password". Firebase's mailer sends it directly: the API
- * answers "sent" even when its mail service fails (so it never reveals which
- * addresses have accounts), which left users waiting for an email that never
- * came. Firebase is just as silent about unknown addresses.
- */
-export async function sendForgotPasswordEmail(auth: Auth | null | undefined, email: string): Promise<void> {
-  if (!auth) throw new Error('Firebase not configured');
-  try {
-    await sendPasswordResetEmail(auth, email);
-  } catch (error) {
-    // Projects without email-enumeration protection report unknown addresses;
-    // answer exactly as for a real one.
-    if ((error as { code?: string })?.code === 'auth/user-not-found') return;
-    throw error;
-  }
-}
-
-/**
  * Sign-up: the `/auth/verify` response that created the account says the API
  * could not send the verification email, so Firebase sends it. Best-effort —
  * the verify-email page still offers "resend". Register and the auth listener

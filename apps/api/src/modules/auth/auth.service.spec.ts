@@ -272,6 +272,29 @@ describe('AuthService', () => {
       expect(mockMailService.sendPasswordResetEmail).not.toHaveBeenCalled();
     });
 
+    // Production 2026-12-21: Firebase refused a second link seconds after the
+    // first ("TOO_MANY_ATTEMPTS_TRY_LATER") and the API answered 500.
+    const firebaseRateLimit = () =>
+      Object.assign(new Error('An internal error has occurred. Raw server response: "{"error":{"code":400,"message":"TOO_MANY_ATTEMPTS_TRY_LATER"}}"'), {
+        code: 'auth/internal-error',
+      });
+
+    it('tells a signed-in user to wait (429) when Firebase rate-limits the link', async () => {
+      mockFirebaseAdmin.auth.generatePasswordResetLink.mockRejectedValue(firebaseRateLimit());
+
+      await expect(
+        service.sendPasswordReset('me@example.com', { surfaceDeliveryFailure: true }),
+      ).rejects.toMatchObject({ status: 429 });
+      expect(mockMailService.sendPasswordResetEmail).not.toHaveBeenCalled();
+    });
+
+    it('answers the anonymous form as usual when Firebase rate-limits, so no account is revealed', async () => {
+      mockFirebaseAdmin.auth.generatePasswordResetLink.mockRejectedValue(firebaseRateLimit());
+
+      await expect(service.sendPasswordReset('someone@example.com')).resolves.toBeUndefined();
+      expect(mockMailService.sendPasswordResetEmail).not.toHaveBeenCalled();
+    });
+
     it('rethrows unexpected errors', async () => {
       const err = Object.assign(new Error('boom'), { code: 'auth/internal-error' });
       mockFirebaseAdmin.auth.generatePasswordResetLink.mockRejectedValue(err);
@@ -352,6 +375,29 @@ describe('AuthService', () => {
         'Verify User',
         'https://fallback.link',
       );
+    });
+
+    it.each([
+      ['on the first request', true],
+      ['on the retry without a continue URL', false],
+    ])('answers 429, not 500, when Firebase rate-limits the link %s', async (_label, first) => {
+      mockFirebaseAdmin.auth.getUser.mockResolvedValue({
+        email: 'verify@example.com',
+        displayName: 'Verify User',
+      } as any);
+      const limited = Object.assign(new Error('Raw server response: "TOO_MANY_ATTEMPTS_TRY_LATER"'), {
+        code: 'auth/internal-error',
+      });
+      if (first) {
+        mockFirebaseAdmin.auth.generateEmailVerificationLink.mockRejectedValue(limited);
+      } else {
+        mockFirebaseAdmin.auth.generateEmailVerificationLink
+          .mockRejectedValueOnce(Object.assign(new Error('rejected'), { code: 'auth/invalid-continue-uri' }))
+          .mockRejectedValueOnce(limited);
+      }
+
+      await expect(service.sendEmailVerification('uid-verify')).rejects.toMatchObject({ status: 429 });
+      expect(mockMailService.sendEmailVerificationEmail).not.toHaveBeenCalled();
     });
 
     it('rethrows errors that are not about the continue URL', async () => {

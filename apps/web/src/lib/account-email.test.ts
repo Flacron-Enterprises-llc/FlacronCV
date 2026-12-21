@@ -7,7 +7,6 @@ vi.mock('@/lib/firebase', () => ({ auth: {}, db: {}, storage: {}, app: {}, isCon
 import {
   isMailServiceFailure,
   resendVerificationEmail,
-  sendForgotPasswordEmail,
   sendOwnPasswordReset,
   sendSignupVerificationFallback,
 } from './account-email';
@@ -58,23 +57,6 @@ describe('sendOwnPasswordReset', () => {
   it('does not double-send when the API succeeds', async () => {
     await sendOwnPasswordReset(auth, vi.fn().mockResolvedValue({}));
     expect(sendPasswordResetEmail).not.toHaveBeenCalled();
-  });
-});
-
-describe('sendForgotPasswordEmail', () => {
-  it('sends through Firebase', async () => {
-    await sendForgotPasswordEmail(auth, 'dee@example.test');
-    expect(sendPasswordResetEmail).toHaveBeenCalledWith(auth, 'dee@example.test');
-  });
-
-  it('answers an unknown address exactly like a known one', async () => {
-    vi.mocked(sendPasswordResetEmail).mockRejectedValue({ code: 'auth/user-not-found' });
-    await expect(sendForgotPasswordEmail(auth, 'nobody@example.test')).resolves.toBeUndefined();
-  });
-
-  it('reports other failures', async () => {
-    vi.mocked(sendPasswordResetEmail).mockRejectedValue({ code: 'auth/network-request-failed' });
-    await expect(sendForgotPasswordEmail(auth, 'dee@example.test')).rejects.toEqual({ code: 'auth/network-request-failed' });
   });
 });
 

@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { BadRequestException, HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { FirebaseAdminService } from '../firebase/firebase-admin.service';
 import { UsersService } from '../users/users.service';
@@ -21,6 +21,25 @@ const CONTINUE_URL_ERROR_CODES = new Set([
   'auth/missing-continue-uri',
   'auth/invalid-dynamic-link-domain',
 ]);
+
+/**
+ * Firebase will not mint another action link for the same account for a short
+ * while (raw response "TOO_MANY_ATTEMPTS_TRY_LATER") — e.g. "Resend" pressed
+ * seconds after sign-up. That means "wait", not a server fault: answer 429 so
+ * the client says "try again in a moment" instead of treating it as a mail
+ * outage (a 5xx makes the web app send yet another email through Firebase).
+ */
+export function isFirebaseLinkRateLimit(error: unknown): boolean {
+  const e = error as { code?: string; message?: string } | null;
+  return e?.code === 'auth/too-many-requests' || /TOO_MANY_ATTEMPTS_TRY_LATER/.test(e?.message ?? '');
+}
+
+function tooManyEmailRequests(): HttpException {
+  return new HttpException(
+    'Too many email requests for this account. Please wait a few minutes and try again.',
+    HttpStatus.TOO_MANY_REQUESTS,
+  );
+}
 
 @Injectable()
 export class AuthService {
@@ -262,6 +281,13 @@ export class AuthService {
         this.logger.log(`Password reset requested for unknown email (not disclosed to caller)`);
         return;
       }
+      if (isFirebaseLinkRateLimit(error)) {
+        // Signed-in user (settings): tell them to wait. Anonymous form: answer
+        // exactly as for any address, so the limit never reveals an account.
+        if (options.surfaceDeliveryFailure) throw tooManyEmailRequests();
+        this.logger.warn('Password reset link rate-limited by Firebase; caller told it was sent');
+        return;
+      }
       throw error;
     }
     await this.audit.log({
@@ -364,6 +390,7 @@ export class AuthService {
         : await this.firebaseAdmin.auth.generateEmailVerificationLink(email);
     } catch (error) {
       const code = (error as { code?: string }).code;
+      if (isFirebaseLinkRateLimit(error)) throw tooManyEmailRequests();
 
       // A rejected continue URL is a deployment misconfiguration, but it used to
       // strand the account permanently: signup swallows this failure and the
@@ -377,7 +404,12 @@ export class AuthService {
             'add its domain under Auth → Settings → Authorized domains and check FRONTEND_URL. ' +
             'Falling back to a link without a continue URL.',
         );
-        link = await this.firebaseAdmin.auth.generateEmailVerificationLink(email);
+        try {
+          link = await this.firebaseAdmin.auth.generateEmailVerificationLink(email);
+        } catch (retryError) {
+          if (isFirebaseLinkRateLimit(retryError)) throw tooManyEmailRequests();
+          throw retryError;
+        }
       } else {
         this.logger.error(`Could not generate verification link for ${uid}: ${code ?? (error as Error).message}`);
         throw error;
