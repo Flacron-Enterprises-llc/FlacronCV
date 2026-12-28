@@ -1,6 +1,14 @@
 # FlacronCV API: move credentials to Secrets Manager and stop using FlacronAI's AWS key
 
-**Status 2026-12-21: the email part is done; the Secrets Manager part is not.**
+**Status 2026-12-28: done (Phase A). The API reads its 8 credentials from Secrets Manager.**
+- Secret `flacroncv/production/api` (ARN suffix `-zW8H4S`, default `aws/secretsmanager` key, tag `application=flacroncv`): JSON keys `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `FIREBASE_PRIVATE_KEY`, `OPENAI_API_KEY`, `WATSONX_API_KEY`, `BREVO_API_KEY`, `APPLE_PRIVATE_KEY`, `GOOGLE_PLAY_PRIVATE_KEY`. Same values as `:128`; **not rotated yet**.
+- Execution role `flacroncv-api-execution`: `AmazonECSTaskExecutionRolePolicy` + `read-flacroncv-api-secret` (`execution-role-secrets-policy.json`, that one ARN) + `create-flacroncv-api-log-group` (`execution-role-logs-policy.json`; the log driver has `awslogs-create-group`). The shared `ecsTaskExecutionRole` is no longer used by the API and was not edited.
+- Revision `flacroncv-api:129` = `:128` with that execution role, `secrets` for the 8 names and those names removed from `environment` (45 plain variables remain). Deployed 2026-12-28, steady 1/1, circuit breaker on. Rollback target: `:128` (same, unrotated values).
+- Pipeline: the ECS deploy action copies the live revision and swaps only the image, so `secrets` carry forward. `buildspec-api.yml` runs `scripts/ci/assert-api-taskdef-secrets.sh` first and fails the build if any credential is back in `environment` (names only are printed). The CodeBuild role has inline policy `flacroncv-api-secrets-guard` (`codebuild-secrets-guard-policy.json`) for that check. `AmazonECS_FullAccess` on the CodePipeline role already allows passing the new role to ECS tasks.
+- The career API, career worker and career migrate task definitions already used `secrets` from `flacroncv/production/career`; nothing changed there.
+- **Still open (owner):** rotate every credential above (they sat in plaintext in revisions `:1`–`:128`); then deregister the old revisions. Also revoke the Firebase service-account key and change the `admin@flacroncv.com` password that were hardcoded in `scripts/seed-admin.mjs` until this change (they remain in Git history).
+
+**Earlier status 2026-12-21: the email part is done.**
 - FlacronAI's key `…MK5P` was dead (SES answered `UnrecognizedClientException`), so no API email was sent.
 - Created the task role `flacroncv-api-task` (no tags: the DeveloperAccess permission set cannot tag roles) with the inline policy `send-as-flacroncv` = `task-role-ses-policy.json`.
 - Revision `flacroncv-api:125` = `:124` with that task role and **without** `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`. Nothing else changed. Rollback: `update-service … --task-definition flacroncv-api:124`.
