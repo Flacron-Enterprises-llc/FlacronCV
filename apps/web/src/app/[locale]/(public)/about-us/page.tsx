@@ -18,10 +18,11 @@ import {
 } from 'lucide-react';
 
 export async function generateMetadata({
-  params: { locale },
+  params,
 }: {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
+  const { locale } = await params;
   const t = await getTranslations('about');
   return pageMetadata({ locale, path: '/about-us', title: t('title'), description: t('subtitle') });
 }
@@ -50,10 +51,11 @@ function ValueCard({
 }
 
 export default async function AboutUsPage({
-  params: { locale },
+  params,
 }: {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }) {
+  const { locale } = await params;
   const t = await getTranslations('about');
   const tNav = await getTranslations();
 

@@ -16,10 +16,11 @@ import { faqPage, organizationAndWebsite, softwareApplication } from '@/lib/json
 import '@/styles/home-theme.css';
 
 export async function generateMetadata({
-  params: { locale },
+  params,
 }: {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
+  const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'meta' });
   const title = t('home_title');
   const description = t('home_description');
@@ -68,11 +69,12 @@ export async function generateMetadata({
   };
 }
 
-export default function LandingPage({
-  params: { locale },
+export default async function LandingPage({
+  params,
 }: {
-  params: { locale: string };
-}): React.JSX.Element | null {
+  params: Promise<{ locale: string }>;
+}): Promise<React.JSX.Element | null> {
+  const { locale } = await params;
   return (
     <main id="main-content" className="fc-home min-h-screen">
       <JsonLd data={organizationAndWebsite(locale)} />

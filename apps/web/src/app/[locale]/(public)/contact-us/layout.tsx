@@ -7,21 +7,23 @@ import { pageBreadcrumbs } from '@/lib/json-ld';
 // The contact page itself is a client component, so metadata lives in this
 // server layout wrapper.
 export async function generateMetadata({
-  params: { locale },
+  params,
 }: {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
+  const { locale } = await params;
   const t = await getTranslations('contact');
   return pageMetadata({ locale, path: '/contact-us', title: t('meta_title'), description: t('subtitle') });
 }
 
 export default async function ContactLayout({
   children,
-  params: { locale },
+  params,
 }: {
   children: React.ReactNode;
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }) {
+  const { locale } = await params;
   const t = await getTranslations('contact');
   const tNav = await getTranslations();
   return (

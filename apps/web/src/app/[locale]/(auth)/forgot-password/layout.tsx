@@ -10,10 +10,11 @@ import { pageMetadata } from '@/lib/seo';
 // could still be indexed with no content. `follow` lets it walk back out to the
 // pages we do want indexed.
 export async function generateMetadata({
-  params: { locale },
+  params,
 }: {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
+  const { locale } = await params;
   const t = await getTranslations('auth');
   return {
     ...pageMetadata({

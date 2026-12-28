@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link, useRouter } from '@/i18n/routing';
@@ -73,11 +74,9 @@ const STATUS_OPTIONS: TicketStatus[] = [
   TicketStatus.CLOSED,
 ];
 
-interface AdminTicketDetailPageProps {
-  params: { id: string };
-}
-
-export default function AdminTicketDetailPage({ params }: AdminTicketDetailPageProps) {
+export default function AdminTicketDetailPage() {
+  // Client page: the route param comes from the hook (Next 15 passes `params` to pages as a Promise).
+  const params = useParams<{ id: string }>();
   const formatDate = useFormatDate();
   const t = useTranslations('admin');
   const formatApiError = useApiErrorMessage();

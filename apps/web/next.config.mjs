@@ -14,16 +14,10 @@ const nextConfig = {
   output: 'standalone',
   // Do not advertise the framework in every response.
   poweredByHeader: false,
-  // On Next 14 this key lives under `experimental` — at the top level it is
-  // rejected ("Unrecognized key(s) in object: 'outputFileTracingRoot'") and
-  // silently ignored, so standalone file tracing defaulted to apps/web instead
-  // of the monorepo root. That is exactly the setting that decides whether the
-  // hoisted node_modules and the @flacroncv/shared-types workspace package get
-  // traced into .next/standalone, so the deployed server could be missing files
-  // that exist at build time. (It moves back to the top level in Next 15.)
-  experimental: {
-    outputFileTracingRoot: path.join(__dirname, '../..'),
-  },
+  // Trace from the monorepo root so the hoisted node_modules and the
+  // @flacroncv/* workspace packages land in .next/standalone. Next 15 reads this
+  // at the top level (on Next 14 it lived under `experimental`).
+  outputFileTracingRoot: path.join(__dirname, '../..'),
   // The career packages export TypeScript source (former V2 workspace packages).
   transpilePackages: ['jspdf', 'html2canvas', 'docx', 'file-saver', '@flacroncv/career-api-client', '@flacroncv/career-shared'],
   images: {

@@ -6,10 +6,11 @@ import { pageMetadata } from '@/lib/seo';
 // /forgot-password: a signed-in-only waypoint with no search value, kept
 // crawlable so the directive can actually be read.
 export async function generateMetadata({
-  params: { locale },
+  params,
 }: {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
+  const { locale } = await params;
   const t = await getTranslations('auth');
   return {
     ...pageMetadata({

@@ -7,21 +7,23 @@ import { pageBreadcrumbs } from '@/lib/json-ld';
 // The templates gallery is a client component, so metadata lives in this
 // server layout wrapper.
 export async function generateMetadata({
-  params: { locale },
+  params,
 }: {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
+  const { locale } = await params;
   const t = await getTranslations('public_templates');
   return pageMetadata({ locale, path: '/templates', title: t('title'), description: t('subtitle') });
 }
 
 export default async function TemplatesLayout({
   children,
-  params: { locale },
+  params,
 }: {
   children: React.ReactNode;
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }) {
+  const { locale } = await params;
   const t = await getTranslations('public_templates');
   const tNav = await getTranslations();
   return (
