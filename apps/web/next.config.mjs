@@ -28,6 +28,11 @@ const nextConfig = {
   transpilePackages: ['jspdf', 'html2canvas', 'docx', 'file-saver', '@flacroncv/career-api-client', '@flacroncv/career-shared'],
   images: {
     domains: ['firebasestorage.googleapis.com', 'lh3.googleusercontent.com'],
+    // Web mirrors only: no /_next/image optimizer (it answers 404). Next 14.2 has
+    // unfixed critical advisories in that endpoint (GHSA-2464-fhr4-w9xw,
+    // GHSA-2xp9-vwfh-vxw4; fixed only in Next 15.5/16). The primary on Amplify is
+    // unchanged until the Next upgrade. docs/MULTICLOUD.md
+    ...(process.env.NEXT_PUBLIC_MIRROR === 'true' ? { unoptimized: true } : {}),
   },
   // Old V2 portfolio links (`/p/:slug`) → `/:locale/portfolio/:slug`, keeping `?token=`.
   async redirects() {

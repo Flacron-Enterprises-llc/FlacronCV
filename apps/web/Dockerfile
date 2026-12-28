@@ -158,6 +158,12 @@ RUN printf '{"sha":"%s","builtAt":"%s","firebaseInlined":true}\n' \
 # ── runner: standalone Next.js (only traced production deps, no node_modules bloat)
 FROM node:20-alpine AS runner
 WORKDIR /app
+# The server runs with plain node: drop the package managers bundled in the base
+# image (their own dependencies carry CVEs that fail the mirror image scan) and
+# take the latest Alpine security fixes.
+RUN apk upgrade --no-cache \
+ && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /opt/yarn-* \
+ && rm -f /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg
 
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1

@@ -1,0 +1,9 @@
+# Mirror image scan exceptions (.github/workflows/deploy-multicloud.yml). Each one is reviewed; remove it
+# with the Next.js 15.5+/16 upgrade.
+#
+# next 14.2.35, image optimizer (/_next/image) RCE. The mirror build sets images.unoptimized, so that
+# endpoint answers 404 before any optimizer code runs (the workflow verifies the 404 on every deploy).
+GHSA-2464-fhr4-w9xw
+GHSA-2xp9-vwfh-vxw4
+# next 14.2.35, RCE on Windows-hosted servers only. The mirrors run Linux containers.
+CVE-2026-75604
