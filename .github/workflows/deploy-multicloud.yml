@@ -17,7 +17,6 @@ on:
       - 'pnpm-workspace.yaml'
       - '.npmrc'
       - '.dockerignore'
-      - '.trivyignore'
       - '.github/workflows/deploy-multicloud.yml'
   # Pull requests only build and scan the image (the deploy jobs skip them).
   pull_request:
@@ -26,7 +25,6 @@ on:
       - 'packages/**'
       - 'pnpm-lock.yaml'
       - '.dockerignore'
-      - '.trivyignore'
       - '.github/workflows/deploy-multicloud.yml'
   workflow_dispatch:
     inputs:
@@ -63,9 +61,6 @@ env:
         curl -fsSI "$WEB_URL/en" | grep -qi '^x-robots-tag: noindex'
         curl -fsS "$WEB_URL/en/pricing" | grep -q "<link rel=\"canonical\" href=\"$PRIMARY/en/pricing\""
         curl -fsS "$WEB_URL/robots.txt" | grep -q 'Disallow: /$'
-        # The image optimizer is disabled on mirrors (.trivyignore): it must not answer 200.
-        code=$(curl -s -o /dev/null -w '%{http_code}' "$WEB_URL/_next/image?url=%2Fog.png&w=640&q=75")
-        [ "$code" = 404 ] || { echo "::error::/_next/image answered $code (expected 404)"; exit 1; }
         exit 0
       fi
       sleep 10
@@ -127,7 +122,6 @@ jobs:
           severity: CRITICAL
           ignore-unfixed: true
           exit-code: '1'
-          trivyignores: .trivyignore
       - name: Export image
         if: github.event_name != 'pull_request'
         run: docker save "$WEB_IMAGE:$RELEASE_SHA" | gzip -1 > web-image.tar.gz

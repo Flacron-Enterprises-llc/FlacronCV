@@ -57,10 +57,3 @@ bash infra/ibm/bootstrap.sh
 Cost: both clouds scale to zero; expected spend is the ACR Basic registry (~US$5/month) plus a few cents of
 requests/storage; IBM Code Engine and ICR stay within the free allowances at this traffic.
 
-## Known risk: Next.js 14.2 (owner action)
-
-The image scan finds critical Next.js 14.2.35 advisories fixed only in Next 15.5/16: two RCEs in the image optimizer
-(GHSA-2464-fhr4-w9xw, GHSA-2xp9-vwfh-vxw4) and one on Windows-hosted servers only (CVE-2026-75604). The mirrors are
-built with `images.unoptimized`, so `/_next/image` answers 404 there (checked on every deploy), and they run on Linux;
-those IDs are listed in `.trivyignore`. **The primary on Amplify still serves `/_next/image` on Next 14.2** — upgrading
-Next.js (then deleting `.trivyignore`) is the real fix.
