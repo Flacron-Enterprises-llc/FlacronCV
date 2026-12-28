@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { Briefcase, FileText, GraduationCap } from 'lucide-react';
 import Logo from '@/components/ui/Logo';
 import PoweredBy from '@/components/shared/PoweredBy';
+import SocialLinks from '@/components/shared/SocialLinks';
 import { AuthBottomWave, AuthTopWave, CvIllustration, PanelArcs, PanelSwoosh } from '@/components/auth/AuthArt';
 
 export default async function AuthLayout({ children }: { children: React.ReactNode }) {
@@ -53,6 +54,9 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
           </div>
 
           <div className="space-y-1">
+            <nav aria-label={tf('follow_us')} className="mb-3">
+              <SocialLinks />
+            </nav>
             <p className="text-sm text-white/50">
               &copy; {new Date().getFullYear()} FlacronCV. {tf('rights')}
             </p>
@@ -82,6 +86,10 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
             {children}
           </div>
         </div>
+        {/* Below lg the brand panel (and its socials) is hidden: same links under the form. */}
+        <nav aria-label={tf('follow_us')} className="flex justify-center px-5 pb-6 lg:hidden">
+          <SocialLinks tone="light" />
+        </nav>
         <AuthBottomWave className="mt-auto block h-14 w-full shrink-0 lg:hidden" />
       </main>
     </div>
