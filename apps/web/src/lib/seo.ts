@@ -29,6 +29,14 @@ import { routing } from '@/i18n/routing';
 // silent and this fallback is the only thing standing behind it.
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.flacroncv.com';
 
+/**
+ * True only in the Azure / IBM web mirrors (docs/MULTICLOUD.md), built with
+ * NEXT_PUBLIC_MIRROR=true. A mirror is a fallback copy of the primary site: it is
+ * noindex everywhere (robots meta, X-Robots-Tag, robots.txt) while every canonical
+ * still names SITE_URL, so search engines only ever index the primary.
+ */
+export const IS_MIRROR = process.env.NEXT_PUBLIC_MIRROR === 'true';
+
 export const LOCALES = routing.locales;
 export const DEFAULT_LOCALE = routing.defaultLocale;
 export const OG_IMAGE = '/og.png';

@@ -8,19 +8,21 @@ import Button from '@/components/ui/Button';
 import { ArrowRight, Sparkles } from 'lucide-react';
 
 export async function generateMetadata({
-  params: { locale },
+  params,
 }: {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
+  const { locale } = await params;
   const t = await getTranslations('testimonials_page');
   return pageMetadata({ locale, path: '/testimonials', title: t('title'), description: t('subtitle') });
 }
 
 export default async function TestimonialsPage({
-  params: { locale },
+  params,
 }: {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }) {
+  const { locale } = await params;
   const t = await getTranslations('testimonials_page');
   const tNav = await getTranslations();
 

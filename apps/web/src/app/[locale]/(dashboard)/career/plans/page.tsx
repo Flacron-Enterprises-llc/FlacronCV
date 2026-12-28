@@ -5,6 +5,7 @@ import { redirect } from '@/i18n/routing';
  * career tools, and Settings → Billing is the single plan page. Old links,
  * bookmarks and emails pointing here land there.
  */
-export default function Page({ params: { locale } }: { params: { locale: string } }) {
+export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
   redirect({ href: '/settings/billing', locale });
 }

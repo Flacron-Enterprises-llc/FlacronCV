@@ -75,7 +75,17 @@ ARG NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID
 ARG NEXT_PUBLIC_FIREBASE_APP_ID
 ARG NEXT_PUBLIC_GA4_MEASUREMENT_ID
 ARG NEXT_PUBLIC_ANALYTICS_PROVIDER
+# "true" only for the Azure / IBM web mirrors (.github/workflows/deploy-multicloud.yml):
+# every page then answers X-Robots-Tag noindex, robots.txt disallows everything and
+# canonicals keep pointing at NEXT_PUBLIC_SITE_URL (the primary site). docs/MULTICLOUD.md
+ARG NEXT_PUBLIC_MIRROR=""
+# Career tools (optional; Amplify sets them on the branch). Empty = career UI off.
+ARG NEXT_PUBLIC_CAREER_API_URL=""
+ARG NEXT_PUBLIC_CAREER_ENABLED=""
 
+ENV NEXT_PUBLIC_MIRROR=$NEXT_PUBLIC_MIRROR \
+    NEXT_PUBLIC_CAREER_API_URL=$NEXT_PUBLIC_CAREER_API_URL \
+    NEXT_PUBLIC_CAREER_ENABLED=$NEXT_PUBLIC_CAREER_ENABLED
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL \
     NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL \
     NEXT_PUBLIC_FIREBASE_API_KEY=$NEXT_PUBLIC_FIREBASE_API_KEY \
@@ -142,11 +152,18 @@ RUN node apps/web/scripts/verify-public-env.mjs
 ARG BUILD_SHA=unknown
 ARG BUILD_TIME=unknown
 RUN printf '{"sha":"%s","builtAt":"%s","firebaseInlined":true}\n' \
-      "$BUILD_SHA" "$BUILD_TIME" > apps/web/public/build-info.json
+      "$BUILD_SHA" "$BUILD_TIME" > apps/web/public/build-info.json \
+ && printf '{"commit":"%s"}\n' "$BUILD_SHA" > apps/web/public/deploy-version.json
 
 # ── runner: standalone Next.js (only traced production deps, no node_modules bloat)
 FROM node:20-alpine AS runner
 WORKDIR /app
+# The server runs with plain node: drop the package managers bundled in the base
+# image (their own dependencies carry CVEs that fail the mirror image scan) and
+# take the latest Alpine security fixes.
+RUN apk upgrade --no-cache \
+ && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /opt/yarn-* \
+ && rm -f /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg
 
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1

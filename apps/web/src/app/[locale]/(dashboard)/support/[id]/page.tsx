@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Link, useRouter } from '@/i18n/routing';
 import { useAuth } from '@/providers/AuthProvider';
@@ -46,11 +47,9 @@ const statusVariantMap: Record<
   [TicketStatus.CLOSED]: 'default',
 };
 
-interface TicketDetailPageProps {
-  params: { id: string };
-}
-
-export default function TicketDetailPage({ params }: TicketDetailPageProps) {
+export default function TicketDetailPage() {
+  // Client page: the route param comes from the hook (Next 15 passes `params` to pages as a Promise).
+  const params = useParams<{ id: string }>();
   const t = useTranslations('support');
   const formatDate = useFormatDate();
   const formatApiError = useApiErrorMessage();

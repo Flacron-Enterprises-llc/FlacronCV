@@ -5,7 +5,7 @@ import { getTranslations } from 'next-intl/server';
 import { createApiClient, isApiError, type PublicPortfolioView } from '@flacroncv/career-api-client';
 import { PublicPortfolioScreen } from '@/components/career/portfolios/PublicPortfolioScreen';
 
-type Params = { params: { slug: string }; searchParams: { token?: string } };
+type Params = { params: Promise<{ slug: string }>; searchParams: Promise<{ token?: string }> };
 
 type Load =
   | { kind: 'ready'; view: PublicPortfolioView }
@@ -27,8 +27,7 @@ function careerApiOriginForServer(): string {
 
 /**
  * One read per request: generateMetadata and the page share it through
- * React's cache(), so a visit is counted once. `no-store` because Next 14
- * caches server fetches by default, and a page that was unpublished must
+ * React's cache(), so a visit is counted once. `no-store` so a page that was unpublished must
  * stop being served at once.
  */
 const loadPortfolio = cache(async (slug: string, token: string | null): Promise<Load> => {
@@ -45,9 +44,10 @@ const loadPortfolio = cache(async (slug: string, token: string | null): Promise<
 });
 
 /** A person's published career portfolio (former V2 `/p/[slug]`). Public, anonymous read. */
-export async function generateMetadata({ params, searchParams }: Params): Promise<Metadata> {
+export async function generateMetadata(props: Params): Promise<Metadata> {
+  const [{ slug }, { token }] = await Promise.all([props.params, props.searchParams]);
   const t = await getTranslations('career.portfolios');
-  const load = await loadPortfolio(params.slug, searchParams.token ?? null);
+  const load = await loadPortfolio(slug, token ?? null);
   const title =
     load.kind === 'ready' ? load.view.displayName || load.view.title || t('meta_title') : t('meta_title');
   const description =
@@ -57,14 +57,15 @@ export async function generateMetadata({ params, searchParams }: Params): Promis
   return { title, description, robots: { index: false, follow: false } };
 }
 
-export default async function Page({ params, searchParams }: Params) {
-  const token = searchParams.token ?? null;
-  const load = await loadPortfolio(params.slug, token);
+export default async function Page(props: Params) {
+  const [{ slug }, query] = await Promise.all([props.params, props.searchParams]);
+  const token = query.token ?? null;
+  const load = await loadPortfolio(slug, token);
   // A real 404 (status and page), not an empty 200 that said "not public".
   if (load.kind === 'missing') notFound();
   return (
     <PublicPortfolioScreen
-      slug={params.slug}
+      slug={slug}
       token={token}
       initial={load.kind === 'ready' ? load.view : null}
     />

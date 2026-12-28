@@ -4,10 +4,11 @@ import { pageMetadata } from '@/lib/seo';
 
 // Client page, so metadata lives here. Indexable for the same reason as /login.
 export async function generateMetadata({
-  params: { locale },
+  params,
 }: {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
+  const { locale } = await params;
   const t = await getTranslations('auth');
   return pageMetadata({
     locale,

@@ -15,7 +15,11 @@ function Editor({ start = true }: { start?: boolean }) {
   return (
     <div>
       {guard.dialog}
+      {/* Raw anchors on purpose: the guard under test intercepts plain <a> clicks (Next 15's lint now resolves
+          app routes for this rule, so it flags these fixtures). */}
+      {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
       <a href="/en/jobs">Job Tracker</a>
+      {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
       <a href="/en/career/documents#top">Same page</a>
       <button type="button" onClick={() => setDirty(false)}>
         Save

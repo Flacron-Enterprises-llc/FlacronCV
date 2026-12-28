@@ -6,19 +6,21 @@ import JsonLd from '@/components/seo/JsonLd';
 import { pageBreadcrumbs } from '@/lib/json-ld';
 
 export async function generateMetadata({
-  params: { locale },
+  params,
 }: {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
+  const { locale } = await params;
   const t = await getTranslations('privacy');
   return pageMetadata({ locale, path: '/privacy-policy', title: t('title'), description: t('intro') });
 }
 
 export default async function PrivacyPolicyPage({
-  params: { locale },
+  params,
 }: {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }) {
+  const { locale } = await params;
   const t = await getTranslations('privacy');
   const tNav = await getTranslations();
 

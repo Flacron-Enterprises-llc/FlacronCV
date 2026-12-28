@@ -12,10 +12,11 @@ import { pageMetadata } from '@/lib/seo';
 // with nothing telling Google they were translations of one page. Reusing the
 // on-page heading keys keeps <title> and <h1> in agreement.
 export async function generateMetadata({
-  params: { locale },
+  params,
 }: {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
+  const { locale } = await params;
   const t = await getTranslations('auth');
   return pageMetadata({
     locale,

@@ -63,6 +63,18 @@ describe('MeteringService job leases', () => {
     (await f.db.pool.query<{ n: number }>(`SELECT count(*)::int AS n FROM lease_outputs WHERE account_id = $1`, [id])).rows[0].n;
   const jobs = async (id: string) =>
     (await f.db.pool.query<{ status: string; error_code: string | null }>(`SELECT status, error_code FROM ai_jobs WHERE billing_account_id = $1`, [id])).rows;
+  /**
+   * Waits until the job's reservation transaction has committed (its ai_jobs row is visible), so the provider call
+   * is in flight. A fixed sleep raced that transaction on a loaded CI runner: the sweep then ran before the lease
+   * existed (found 0) and released it in the next test instead (found 2).
+   */
+  const started = async (id: string) => {
+    for (let i = 0; i < 1000; i += 1) {
+      if ((await jobs(id)).some((j) => j.status === 'running')) return;
+      await wait(10);
+    }
+    throw new Error(`job for ${id} never started`);
+  };
   /** Moves the clock in one-minute steps, letting real heartbeats run in between. */
   const advance = async (minutes: number) => {
     for (let i = 0; i < minutes; i += 1) {
@@ -76,7 +88,7 @@ describe('MeteringService job leases', () => {
     const before = await remaining(account.id);
     const { op, open } = gated(account);
     const run = live.run(op);
-    await wait(100);
+    await started(account.id);
     await advance(20);
     expect(await live.releaseAbandoned(15 * MIN)).toBe(0);
     open('long answer');
@@ -91,7 +103,7 @@ describe('MeteringService job leases', () => {
     const before = await remaining(account.id);
     const { op, open } = gated(account);
     const run = crashed.run(op);
-    await wait(100);
+    await started(account.id);
     expect(await live.releaseAbandoned(15 * MIN)).toBe(0); // lease still valid
     f.clock.set('2026-10-16T10:03:00Z');
     expect(await live.releaseAbandoned(15 * MIN)).toBe(1);
@@ -108,7 +120,7 @@ describe('MeteringService job leases', () => {
     const account = await f.freeAccount();
     const { op, open } = gated(account);
     const run = short.run(op);
-    await wait(100);
+    await started(account.id);
     await advance(8);
     expect(await short.releaseAbandoned(15 * MIN)).toBe(1);
     open('too late');
@@ -123,7 +135,7 @@ describe('MeteringService job leases', () => {
       () => 'saved',
       () => 'refused',
     );
-    await wait(100);
+    await started(account.id);
     f.clock.set('2026-10-16T10:02:30Z');
     open('racing answer');
     const [outcome, released] = await Promise.all([run, live.releaseAbandoned(15 * MIN)]);
@@ -141,7 +153,7 @@ describe('MeteringService job leases', () => {
     const account = await f.freeAccount();
     const { op, open } = gated(account);
     const run = live.run(op);
-    await wait(100);
+    await started(account.id);
     open('on time');
     const [result, released] = await Promise.all([run, live.releaseAbandoned(15 * MIN)]);
     expect(result).toMatchObject({ replayed: false });
@@ -155,7 +167,7 @@ describe('MeteringService job leases', () => {
     const { op, open } = gated(account);
     const counted: Op = { ...op, execute: () => { calls += 1; return op.execute(); } };
     const first = live.run(counted);
-    await wait(100);
+    await started(account.id);
     await expect(live.run({ ...counted })).rejects.toMatchObject({ code: 'request_in_progress' });
     open('once');
     await first;
@@ -169,7 +181,7 @@ describe('MeteringService job leases', () => {
     const before = await remaining(account.id);
     const { op, shut } = gated(account);
     const run = live.run(op);
-    await wait(100);
+    await started(account.id);
     shut(new Error('provider down'));
     await expect(run).rejects.toMatchObject({ code: 'provider_unavailable', details: { released: true } });
     expect(await remaining(account.id)).toBe(before);
@@ -180,7 +192,7 @@ describe('MeteringService job leases', () => {
     const account = await f.freeAccount();
     const { op, open } = gated(account);
     const run = live.run(op);
-    await wait(100);
+    await started(account.id);
     await f.db.pool.query(`UPDATE users SET deletion_requested_at = now() WHERE auth_user_id = $1`, [account.auth_user_id]);
     open('answer for a deleted person');
     await expect(run).rejects.toMatchObject({ details: { reason: 'account_deleted', released: true } });

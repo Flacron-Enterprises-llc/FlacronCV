@@ -5,10 +5,11 @@ import { pageMetadata } from '@/lib/seo';
 import ConfirmClient from './ConfirmClient';
 
 export async function generateMetadata({
-  params: { locale },
+  params,
 }: {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
+  const { locale } = await params;
   const t = await getTranslations('lead_confirm');
   return pageMetadata({
     locale,

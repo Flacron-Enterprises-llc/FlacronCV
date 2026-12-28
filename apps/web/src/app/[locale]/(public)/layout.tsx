@@ -3,13 +3,14 @@ import Footer from '@/components/landing/Footer';
 import JsonLd from '@/components/seo/JsonLd';
 import { organizationAndWebsite } from '@/lib/json-ld';
 
-export default function PublicLayout({
+export default async function PublicLayout({
   children,
-  params: { locale },
+  params,
 }: {
   children: React.ReactNode;
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }) {
+  const { locale } = await params;
   return (
     <>
       <JsonLd data={organizationAndWebsite(locale)} />
