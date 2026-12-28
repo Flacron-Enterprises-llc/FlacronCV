@@ -1,0 +1,7 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    { "Sid": "CreateOwnLogGroup", "Effect": "Allow", "Action": "logs:CreateLogGroup",
+      "Resource": "arn:aws:logs:us-east-1:482881544977:log-group:/ecs/flacroncv-api:*" }
+  ]
+}

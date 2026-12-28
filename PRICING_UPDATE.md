@@ -188,8 +188,8 @@ For example:
 
 **Environment Variables (.env):**
 ```env
-STRIPE_SECRET_KEY=sk_test_51T1LwuAWDS7HwRCx...
-STRIPE_WEBHOOK_SECRET=whsec_11yfrWKVNd1HyaJIn7up88WekW6rpePy
+STRIPE_SECRET_KEY=<from Secrets Manager: flacroncv/production/api>
+STRIPE_WEBHOOK_SECRET=<from Secrets Manager: flacroncv/production/api>
 
 STRIPE_PRO_MONTHLY_PRICE_ID=price_1T1LzDAWDS7HwRCx1DxhqRq1
 STRIPE_PRO_YEARLY_PRICE_ID=price_1T1M3YAWDS7HwRCx11Tl15x4

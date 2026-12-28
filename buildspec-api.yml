@@ -10,6 +10,9 @@ env:
 phases:
   pre_build:
     commands:
+      # Credentials come from Secrets Manager (flacroncv/production/api), never plaintext task-definition
+      # variables. The ECS deploy action reuses the live revision, so check it before building.
+      - bash scripts/ci/assert-api-taskdef-secrets.sh
       - echo "Logging in to Amazon ECR..."
       - ECR_REGISTRY="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com"
       - IMAGE_TAG="$(echo "${CODEBUILD_RESOLVED_SOURCE_VERSION}" | cut -c 1-12)"

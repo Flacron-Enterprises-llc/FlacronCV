@@ -1,6 +1,6 @@
 # Plan: move FlacronCV API credentials from ECS task-definition variables into Secrets Manager
 
-Status: **plan only — not performed.** Prepared 17 Nov 2026 from a read-only look at the live service: `flacroncv-production/flacroncv-api` on revision `flacroncv-api:89`, account 482881544977, region us-east-1.
+Status: **Phase A and B done 2026-12-28** (live revision `flacroncv-api:129`, secret `flacroncv/production/api`, role `flacroncv-api-execution`; details in `infra/flacroncv-api/README.md`). **Phase C (rotation) and D (deregister old revisions) are open and need the owner.** The original plan below was prepared 17 Nov 2026 from revision `flacroncv-api:89`.
 
 ## 1. Current state and why rotation is required
 
