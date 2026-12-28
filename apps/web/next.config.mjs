@@ -42,6 +42,11 @@ const nextConfig = {
             key: 'Cross-Origin-Opener-Policy',
             value: 'unsafe-none',
           },
+          // Azure / IBM web mirrors (NEXT_PUBLIC_MIRROR=true at build time) are
+          // never indexed; the primary site is the only canonical copy.
+          ...(process.env.NEXT_PUBLIC_MIRROR === 'true'
+            ? [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }]
+            : []),
           // Baseline hardening, the same family the API sends (helmet). HTTPS only, for a year.
           { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
           { key: 'X-Content-Type-Options', value: 'nosniff' },

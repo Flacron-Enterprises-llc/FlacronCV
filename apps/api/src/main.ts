@@ -8,6 +8,7 @@ import { RedactingLogger } from './common/logging/redacting-logger';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
 import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
 import { CORS_ALLOWED_HEADERS } from './cors-allowed-headers';
+import { WEB_MIRROR_ORIGINS } from './cors-mirror-origins';
 import { assertLiveStripePricesConfigured } from './config/stripe-live-prices';
 import { checkStripeSecretKey, resolveAppId } from './config/stripe-app';
 import { frontendOrigins } from './config/configuration';
@@ -76,6 +77,7 @@ async function bootstrap() {
     ...(isProduction ? [] : ['http://localhost:3000', 'http://localhost:3001']),
     ...frontendUrls,
     ...extraOrigins,
+    ...WEB_MIRROR_ORIGINS,
   ].filter(Boolean) as string[];
 
   if (allowedOrigins.length === 0) {

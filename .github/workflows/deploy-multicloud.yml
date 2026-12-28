@@ -1,0 +1,264 @@
+name: deploy-multicloud
+
+# Web-tier mirrors of https://www.flacroncv.com on Azure Container Apps and IBM Code Engine (docs/MULTICLOUD.md).
+# The primary site stays on AWS Amplify (app FlacronCV, rebuilds on every push to main). The API, career API,
+# Firestore/Firebase, workers and the Stripe webhook stay on AWS/Firebase: the mirrors call https://api.flacroncv.com.
+# Mirrors are noindex (X-Robots-Tag, robots meta, robots.txt Disallow) and every canonical names the primary site.
+# Runs by itself on every push to main that can change the website, like Amplify; mobile/API-only pushes are skipped.
+# One Trivy-scanned image is pushed to both clouds; a failure on one cloud never blocks the other, and each rolls back.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/web/**'
+      - 'packages/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - '.npmrc'
+      - '.dockerignore'
+      - '.github/workflows/deploy-multicloud.yml'
+  # Pull requests only build and scan the image (the deploy jobs skip them).
+  pull_request:
+    paths:
+      - 'apps/web/**'
+      - 'packages/**'
+      - 'pnpm-lock.yaml'
+      - '.dockerignore'
+      - '.github/workflows/deploy-multicloud.yml'
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Which cloud(s) to deploy
+        type: choice
+        options: [all, azure, ibm]
+        default: all
+      rollback_sha:
+        description: Redeploy an already-built, previously verified commit SHA (skips build)
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flacroncv-multicloud-${{ github.event_name == 'pull_request' && github.ref || 'production' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  RELEASE_SHA: ${{ inputs.rollback_sha || github.sha }}
+  WEB_IMAGE: flacroncv-web
+  PRIMARY: https://www.flacroncv.com
+  # Shared post-deploy check ($1 = cloud name, WEB_URL set by the step): this commit is served, key pages answer,
+  # and the mirror is noindex with canonicals on the primary site.
+  VERIFY: |
+    set -euo pipefail
+    for i in $(seq 1 36); do
+      body=$(curl -fsS "$WEB_URL/deploy-version.json" || true)
+      echo "attempt $i: $body"
+      if echo "$body" | grep -q "\"commit\":\"$RELEASE_SHA\""; then
+        for p in /en /en/pricing /en/templates /en/login; do curl -fsS -o /dev/null "$WEB_URL$p"; done
+        curl -fsSI "$WEB_URL/en" | grep -qi '^x-robots-tag: noindex'
+        curl -fsS "$WEB_URL/en/pricing" | grep -q "<link rel=\"canonical\" href=\"$PRIMARY/en/pricing\""
+        curl -fsS "$WEB_URL/robots.txt" | grep -q 'Disallow: /$'
+        exit 0
+      fi
+      sleep 10
+    done
+    echo "::error::$1 is not serving $RELEASE_SHA"; exit 1
+
+jobs:
+  build-web:
+    name: Build + scan web image
+    if: ${{ !inputs.rollback_sha }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_SHA }}
+          persist-credentials: false
+      # PR builds use throwaway values (like ci.yml's Docker job); main uses the repository variables, which are the
+      # same public client config Amplify builds with (Firebase web config ships in the browser bundle by design).
+      - name: Build image (calls the AWS API; canonicals point at the primary site; noindex)
+        env:
+          DOCKER_BUILDKIT: '1'
+          IS_PR: ${{ github.event_name == 'pull_request' }}
+          API_URL: ${{ vars.MIRROR_API_URL }}
+          CAREER_API_URL: ${{ vars.MIRROR_CAREER_API_URL }}
+          CAREER_ENABLED: ${{ vars.MIRROR_CAREER_ENABLED }}
+          FB_API_KEY: ${{ vars.MIRROR_FIREBASE_API_KEY }}
+          FB_AUTH_DOMAIN: ${{ vars.MIRROR_FIREBASE_AUTH_DOMAIN }}
+          FB_PROJECT_ID: ${{ vars.MIRROR_FIREBASE_PROJECT_ID }}
+          FB_BUCKET: ${{ vars.MIRROR_FIREBASE_STORAGE_BUCKET }}
+          FB_SENDER: ${{ vars.MIRROR_FIREBASE_MESSAGING_SENDER_ID }}
+          FB_APP_ID: ${{ vars.MIRROR_FIREBASE_APP_ID }}
+        run: |
+          if [ "$IS_PR" = "true" ]; then
+            API_URL=http://localhost:4000/api/v1 CAREER_API_URL= CAREER_ENABLED= FB_API_KEY=fake_key
+            FB_AUTH_DOMAIN=fake.firebaseapp.com FB_PROJECT_ID=fake-project FB_BUCKET=fake.appspot.com
+            FB_SENDER=000000000 FB_APP_ID=1:000:web:000
+          fi
+          test -n "$API_URL" && test -n "$FB_API_KEY" || { echo '::error::Set the MIRROR_* repository variables (docs/MULTICLOUD.md)'; exit 1; }
+          docker build --platform linux/amd64 -f apps/web/Dockerfile \
+            --build-arg NEXT_PUBLIC_MIRROR=true \
+            --build-arg NEXT_PUBLIC_SITE_URL="$PRIMARY" \
+            --build-arg NEXT_PUBLIC_API_URL="$API_URL" \
+            --build-arg NEXT_PUBLIC_CAREER_API_URL="$CAREER_API_URL" \
+            --build-arg NEXT_PUBLIC_CAREER_ENABLED="$CAREER_ENABLED" \
+            --build-arg NEXT_PUBLIC_FIREBASE_API_KEY="$FB_API_KEY" \
+            --build-arg NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN="$FB_AUTH_DOMAIN" \
+            --build-arg NEXT_PUBLIC_FIREBASE_PROJECT_ID="$FB_PROJECT_ID" \
+            --build-arg NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET="$FB_BUCKET" \
+            --build-arg NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID="$FB_SENDER" \
+            --build-arg NEXT_PUBLIC_FIREBASE_APP_ID="$FB_APP_ID" \
+            --build-arg BUILD_SHA="$RELEASE_SHA" \
+            --build-arg BUILD_TIME="$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            -t "$WEB_IMAGE:$RELEASE_SHA" .
+      - name: Vulnerability scan (fail on CRITICAL with an available fix)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ env.WEB_IMAGE }}:${{ env.RELEASE_SHA }}
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+      - name: Export image
+        if: github.event_name != 'pull_request'
+        run: docker save "$WEB_IMAGE:$RELEASE_SHA" | gzip -1 > web-image.tar.gz
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request'
+        with:
+          name: web-image
+          path: web-image.tar.gz
+          retention-days: 3
+
+  azure:
+    name: Deploy Azure Container Apps
+    needs: [build-web]
+    if: >-
+      ${{ !cancelled() && github.event_name != 'pull_request'
+          && (needs.build-web.result == 'success' || (inputs.rollback_sha != '' && needs.build-web.result == 'skipped'))
+          && (inputs.target == '' || inputs.target == null || inputs.target == 'all' || inputs.target == 'azure') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment:
+      name: azure-production
+      url: ${{ vars.WEB_URL }}
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      IMAGE: ${{ vars.AZURE_ACR }}.azurecr.io/flacroncv-web
+    steps:
+      - name: Azure login (OIDC, no stored secret)
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - uses: actions/download-artifact@v4
+        if: ${{ !inputs.rollback_sha }}
+        with:
+          name: web-image
+      - name: Push image to ACR
+        if: ${{ !inputs.rollback_sha }}
+        run: |
+          gunzip -c web-image.tar.gz | docker load
+          az acr login -n "${{ vars.AZURE_ACR }}"
+          docker tag "$WEB_IMAGE:$RELEASE_SHA" "$IMAGE:$RELEASE_SHA"
+          docker push "$IMAGE:$RELEASE_SHA"
+      - name: Check rollback image exists
+        if: ${{ inputs.rollback_sha }}
+        run: az acr manifest show-metadata -r "${{ vars.AZURE_ACR }}" -n "flacroncv-web:$RELEASE_SHA" -o none
+      - name: Record running image (rollback point)
+        run: |
+          PREV=$(az containerapp show -n "${{ vars.AZURE_CONTAINERAPP }}" -g "${{ vars.AZURE_RG }}" \
+            --query 'properties.template.containers[0].image' -o tsv)
+          echo "Previous image: $PREV"
+          case "$PREV" in *azurecr.io/*) echo "PREVIOUS_IMAGE=$PREV" >> "$GITHUB_ENV" ;; esac
+      - name: Deploy revision
+        run: |
+          az containerapp ingress update -n "${{ vars.AZURE_CONTAINERAPP }}" -g "${{ vars.AZURE_RG }}" --target-port 10000 -o none
+          az containerapp update -n "${{ vars.AZURE_CONTAINERAPP }}" -g "${{ vars.AZURE_RG }}" \
+            --image "$IMAGE:$RELEASE_SHA" --min-replicas 0 --max-replicas 3 \
+            --revision-suffix "r${RELEASE_SHA:0:7}-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}" -o none
+      - name: Keep the newest 3 images in ACR
+        continue-on-error: true
+        run: |
+          az acr manifest list-metadata -r "${{ vars.AZURE_ACR }}" -n flacroncv-web --orderby time_desc \
+            --query '[3:].digest' -o tsv | while read -r digest; do
+            [ -n "$digest" ] && az acr repository delete -n "${{ vars.AZURE_ACR }}" --image "flacroncv-web@$digest" --yes -o none
+          done
+      - name: Verify this release is served
+        env:
+          WEB_URL: ${{ vars.WEB_URL }}
+        run: bash -c "$VERIFY" verify Azure
+      - name: Roll back
+        if: failure() && env.PREVIOUS_IMAGE != ''
+        run: |
+          az containerapp update -n "${{ vars.AZURE_CONTAINERAPP }}" -g "${{ vars.AZURE_RG }}" \
+            --image "$PREVIOUS_IMAGE" --revision-suffix "rollback-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}" -o none
+
+  ibm:
+    name: Deploy IBM Code Engine
+    needs: [build-web]
+    # Off until infra/ibm/bootstrap.sh has run and the repository variable IBM_ENABLED=true is set.
+    if: >-
+      ${{ !cancelled() && github.event_name != 'pull_request' && vars.IBM_ENABLED == 'true'
+          && (needs.build-web.result == 'success' || (inputs.rollback_sha != '' && needs.build-web.result == 'skipped'))
+          && (inputs.target == '' || inputs.target == null || inputs.target == 'all' || inputs.target == 'ibm') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment:
+      name: ibm-production
+      url: ${{ vars.WEB_URL }}
+    env:
+      # Global registry icr.io; the namespace keeps the newest 3 images (retention policy set by the bootstrap).
+      IMAGE: icr.io/${{ vars.ICR_NAMESPACE }}/flacroncv-web
+      PULL_SECRET: icr-flacroncv-pull-global
+    steps:
+      # Service ID flacroncv-deployer: ICR Writer on namespace flacroncv and Code Engine Editor/Writer on project
+      # flacroncv-prod only (infra/ibm/bootstrap.sh). Never the owner's interactive login.
+      - name: IBM Cloud CLI login
+        uses: IBM/actions-ibmcloud-cli@659dddde7a3f4532fafa34013be2e32f31b42cf9 # v2.2.0
+        with:
+          api_key: ${{ secrets.IBM_CLOUD_API_KEY }}
+          region: ${{ vars.IBM_REGION }}
+          group: ${{ vars.IBM_RESOURCE_GROUP }}
+          plugins: code-engine, container-registry
+      - name: Select project + registry login
+        run: |
+          ibmcloud ce project select --name "${{ vars.IBM_CE_PROJECT }}"
+          ibmcloud cr region-set global
+          ibmcloud cr login
+      - uses: actions/download-artifact@v4
+        if: ${{ !inputs.rollback_sha }}
+        with:
+          name: web-image
+      - name: Push image to ICR
+        if: ${{ !inputs.rollback_sha }}
+        run: |
+          gunzip -c web-image.tar.gz | docker load
+          docker tag "$WEB_IMAGE:$RELEASE_SHA" "$IMAGE:$RELEASE_SHA"
+          docker push "$IMAGE:$RELEASE_SHA"
+      - name: Record running image (rollback point)
+        run: |
+          ibmcloud ce project select --name "${{ vars.IBM_CE_PROJECT }}" >/dev/null
+          PREV=$(ibmcloud ce app get -n "${{ vars.IBM_APP }}" -o json | jq -r '.spec.template.spec.containers[0].image')
+          echo "Previous image: $PREV"
+          case "$PREV" in icr.io/*) echo "PREVIOUS_IMAGE=$PREV" >> "$GITHUB_ENV" ;; esac
+      - name: Deploy
+        run: |
+          ibmcloud ce project select --name "${{ vars.IBM_CE_PROJECT }}" >/dev/null
+          ibmcloud ce app update -n "${{ vars.IBM_APP }}" --image "$IMAGE:$RELEASE_SHA" --port 10000 \
+            --min-scale 0 --max-scale 3 --registry-secret "$PULL_SECRET" --wait --wait-timeout 600
+      - name: Verify this release is served
+        env:
+          WEB_URL: ${{ vars.WEB_URL }}
+        run: bash -c "$VERIFY" verify IBM
+      - name: Roll back
+        if: failure() && env.PREVIOUS_IMAGE != ''
+        run: |
+          ibmcloud ce project select --name "${{ vars.IBM_CE_PROJECT }}" >/dev/null
+          ibmcloud ce app update -n "${{ vars.IBM_APP }}" --image "$PREVIOUS_IMAGE" \
+            --registry-secret "$PULL_SECRET" --wait --wait-timeout 600 || true

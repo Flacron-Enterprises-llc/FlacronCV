@@ -11,7 +11,7 @@ import OfflineBanner from '@/components/shared/OfflineBanner';
 import FcgeLoader from '@/components/shared/FcgeLoader';
 import AnalyticsProvider from '@/providers/AnalyticsProvider';
 import { Toaster } from 'sonner';
-import { SITE_URL } from '@/lib/seo';
+import { IS_MIRROR, SITE_URL } from '@/lib/seo';
 import '@/styles/globals.css';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
@@ -50,6 +50,8 @@ export const metadata: Metadata = {
   // could disagree about the site's own origin, and fixing one left the other
   // pointing at the dead Render host.
   metadataBase: new URL(SITE_URL),
+  // Azure / IBM web mirrors are noindex (canonicals still name SITE_URL).
+  ...(IS_MIRROR ? { robots: { index: false, follow: false } } : {}),
   // Site-wide social-card defaults; per-page metadata overrides these.
   openGraph: {
     type: 'website',
