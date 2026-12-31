@@ -213,6 +213,10 @@
     "powered_by_engine": "Flacron Engine",
     "disclaimer": "KI-, ATS- und Beschäftigungshinweis",
     "refund": "Rückerstattungsrichtlinie",
+    "eula": "Endbenutzer-Lizenzvertrag",
+    "security": "Sicherheit",
+    "help": "Hilfe & Dokumentation",
+    "status": "Dienststatus",
     "ai_cv_builder": "KI-Lebenslauf-Ersteller",
     "ai_cover_letter": "KI-Anschreiben-Generator",
     "ai_ats_check": "ATS-Lebenslauf-Prüfung"
@@ -5360,6 +5364,7 @@
     "contact_sales": "Vertrieb kontaktieren",
     "contact_sales_body": "Größere Organisationen, zusätzliche Plätze oder Kandidaten, SSO, individuelle Integrationen und Service-Level vereinbaren Sie mit unserem Team im Rahmen von Business. Sagen Sie uns, was Sie brauchen.",
     "auto_renew_note": "Bezahlte Tarife verlängern sich automatisch jeden Monat bzw. jedes Jahr zum angezeigten Preis, bis Sie kündigen. Sie prüfen Tarif, Preis und Verlängerung, bevor etwas abgebucht wird.",
+    "checkout_closed_note": "Die Online-Zahlung für kostenpflichtige Tarife ist noch nicht freigeschaltet. Kostenpflichtige Tarife sind als „Demnächst verfügbar“ markiert; kontaktieren Sie uns, wenn Sie einen nutzen möchten.",
     "annual_note": "Die jährliche Abrechnung wird im Voraus bezahlt und kostet zehn Monatsbeiträge für zwölf Monate. Die Kontingente erneuern sich jeden Monat zu Ihrem Abrechnungsdatum und werden nicht übertragen.",
     "taxes_note": "Preise in USD, zzgl. Steuern.",
     "compare_link": "Alle Funktionen vergleichen und Preis schätzen",

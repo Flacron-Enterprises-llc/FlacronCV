@@ -130,6 +130,16 @@ export default function Footer({ logoVariant = 'on-dark' }: FooterProps) {
                 </Link>
               </li>
               <li>
+                <Link href="/help" className={linkClass}>
+                  {t('footer.help')}
+                </Link>
+              </li>
+              <li>
+                <Link href="/status" className={linkClass}>
+                  {t('footer.status')}
+                </Link>
+              </li>
+              <li>
                 <a
                   href="https://flacronenterprises.com/"
                   target="_blank"
@@ -159,6 +169,11 @@ export default function Footer({ logoVariant = 'on-dark' }: FooterProps) {
                 </Link>
               </li>
               <li>
+                <Link href="/eula" className={linkClass}>
+                  {t('footer.eula')}
+                </Link>
+              </li>
+              <li>
                 <Link href="/cookie-policy" className={linkClass}>
                   {t('footer.cookies')}
                 </Link>
@@ -171,6 +186,11 @@ export default function Footer({ logoVariant = 'on-dark' }: FooterProps) {
               <li>
                 <Link href="/refund-policy" className={linkClass}>
                   {t('footer.refund')}
+                </Link>
+              </li>
+              <li>
+                <Link href="/security" className={linkClass}>
+                  {t('footer.security')}
                 </Link>
               </li>
               {/* A button, not a link: it reopens the consent manager rather than

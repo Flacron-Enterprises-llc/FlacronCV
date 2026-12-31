@@ -11,6 +11,8 @@ export type LegalDocumentViewDoc = {
   lastUpdated: string;
   preamble: LegalBlock[];
   sections: LegalSection[];
+  /** Defaults to true; false for non-legal English documents (help, status, security). */
+  controlling?: boolean;
 };
 
 function Blocks({ blocks }: { blocks: LegalBlock[] }) {
@@ -61,9 +63,11 @@ export default function LegalDocumentView({ doc }: { doc: LegalDocumentViewDoc }
         <p className="mt-3 text-sm font-medium text-brand-600 dark:text-brand-400">
           {t('legal.last_updated', { date: doc.lastUpdated })}
         </p>
-        <p lang="en" dir="ltr" className="mt-3 text-sm italic leading-relaxed text-stone-600 dark:text-stone-400">
-          {CONTROLLING_VERSION}
-        </p>
+        {doc.controlling === false ? null : (
+          <p lang="en" dir="ltr" className="mt-3 text-sm italic leading-relaxed text-stone-600 dark:text-stone-400">
+            {CONTROLLING_VERSION}
+          </p>
+        )}
       </header>
 
       <div className="mt-10 lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-10">

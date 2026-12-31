@@ -34,6 +34,10 @@ const ENGLISH_DOCUMENT_PATHS = [
   '/ai-cover-letter-generator',
   '/ats-cv-checker',
   '/delete-account',
+  '/eula',
+  '/security',
+  '/help',
+  '/status',
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
