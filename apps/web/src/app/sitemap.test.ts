@@ -28,6 +28,10 @@ describe('sitemap', () => {
       '/ai-cover-letter-generator',
       '/ats-cv-checker',
       '/delete-account',
+      '/eula',
+      '/security',
+      '/help',
+      '/status',
     ]) {
       const matches = entries.filter((e) => e.url.endsWith(path));
       expect(matches).toHaveLength(1);

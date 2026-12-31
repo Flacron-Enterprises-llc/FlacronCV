@@ -213,6 +213,10 @@
     "powered_by_engine": "Flacron Engine",
     "disclaimer": "Descargo de responsabilidad sobre IA, ATS y empleo",
     "refund": "Política de reembolso",
+    "eula": "Acuerdo de licencia de usuario final",
+    "security": "Seguridad",
+    "help": "Ayuda y documentación",
+    "status": "Estado del servicio",
     "ai_cv_builder": "Creador de CV con IA",
     "ai_cover_letter": "Generador de cartas de presentación con IA",
     "ai_ats_check": "Comprobador ATS de CV"
@@ -5360,6 +5364,7 @@
     "contact_sales": "Contactar con ventas",
     "contact_sales_body": "Las organizaciones grandes, los puestos o candidatos adicionales, el SSO, las integraciones a medida y los niveles de servicio se acuerdan con nuestro equipo dentro de Negocios. Cuéntanos qué necesitas.",
     "auto_renew_note": "Los planes de pago se renuevan automáticamente cada mes o cada año, al precio indicado, hasta que canceles. Revisas el plan, el precio y la renovación antes de cualquier cargo.",
+    "checkout_closed_note": "El pago en línea de los planes de pago aún no está disponible. Los planes de pago muestran «Próximamente»; contáctanos si quieres usar uno.",
     "annual_note": "La facturación anual se paga por adelantado y cuesta diez cuotas mensuales por doce meses. Las asignaciones se renuevan cada mes en tu fecha de facturación y no se acumulan.",
     "taxes_note": "Precios en USD, impuestos no incluidos.",
     "compare_link": "Compara todas las funciones y estima tu precio",

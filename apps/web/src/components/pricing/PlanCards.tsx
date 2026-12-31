@@ -236,8 +236,21 @@ function Fact({
 /** Auto-renewal and tax wording shown beneath every set of plan cards, before any checkout. */
 export function PlanTermsNote() {
   const t = useTranslations('plan_catalog');
+  const { availability, loading } = usePlanAvailability();
+  // Said plainly while no paid plan can be bought, so the renewal wording below
+  // is not read as an offer that is open today.
+  const checkoutClosed =
+    !loading &&
+    PRICING_PLANS.every(
+      (id) => id === 'free' || (!planOnSale(availability, id, 'monthly') && !planOnSale(availability, id, 'annual')),
+    );
   return (
     <div className="mx-auto mt-6 max-w-3xl space-y-1 text-center text-xs leading-5 text-stone-500 dark:text-stone-400">
+      {checkoutClosed ? (
+        <p data-testid="plan-checkout-closed" className="font-semibold text-stone-700 dark:text-stone-200">
+          {t('checkout_closed_note')}
+        </p>
+      ) : null}
       <p>{t('auto_renew_note')}</p>
       <p>{t('annual_note')}</p>
       <p>{t('taxes_note')}</p>

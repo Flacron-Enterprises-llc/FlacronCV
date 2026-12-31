@@ -213,6 +213,10 @@
     "powered_by_engine": "Flacron Engine",
     "disclaimer": "Avertissement IA, ATS et emploi",
     "refund": "Politique de remboursement",
+    "eula": "Contrat de licence utilisateur final",
+    "security": "Sécurité",
+    "help": "Aide et documentation",
+    "status": "État du service",
     "ai_cv_builder": "Créateur de CV par IA",
     "ai_cover_letter": "Générateur de lettres de motivation par IA",
     "ai_ats_check": "Vérificateur ATS de CV"
@@ -5360,6 +5364,7 @@
     "contact_sales": "Contacter l’équipe commerciale",
     "contact_sales_body": "Les grandes organisations, les postes ou candidats supplémentaires, le SSO, les intégrations sur mesure et les niveaux de service se règlent avec notre équipe dans le cadre de Business. Dites-nous ce dont vous avez besoin.",
     "auto_renew_note": "Les formules payantes se renouvellent automatiquement chaque mois ou chaque année, au prix affiché, jusqu’à résiliation. Vous vérifiez la formule, le prix et le renouvellement avant tout débit.",
+    "checkout_closed_note": "Le paiement en ligne des offres payantes n’est pas encore ouvert. Les offres payantes affichent « Bientôt disponible » ; contactez-nous si vous souhaitez en utiliser une.",
     "annual_note": "La facturation annuelle est payée d’avance, au prix de dix mensualités pour douze mois. Les quotas se renouvellent chaque mois à votre date de facturation et ne sont pas reportés.",
     "taxes_note": "Prix en USD, hors taxes.",
     "compare_link": "Comparer toutes les fonctionnalités et estimer votre prix",

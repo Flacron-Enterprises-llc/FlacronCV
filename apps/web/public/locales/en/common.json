@@ -213,6 +213,10 @@
     "powered_by_engine": "Flacron Engine",
     "disclaimer": "AI, ATS & Employment Disclaimer",
     "refund": "Refund Policy",
+    "eula": "End User License Agreement",
+    "security": "Security",
+    "help": "Help & Docs",
+    "status": "Service Status",
     "ai_cv_builder": "AI CV Builder",
     "ai_cover_letter": "AI Cover Letter Generator",
     "ai_ats_check": "ATS CV Checker"
@@ -5360,6 +5364,7 @@
     "contact_sales": "Contact Sales",
     "contact_sales_body": "Larger organizations, extra seats or candidates, SSO, custom integrations and service levels are arranged with our team under Business. Tell us what you need.",
     "auto_renew_note": "Paid plans renew automatically every month or every year, at the price shown, until you cancel. You review the plan, the price and the renewal before anything is charged.",
+    "checkout_closed_note": "Online checkout for paid plans is not open yet. Paid plans show \"Coming soon\"; contact us if you would like to use one.",
     "annual_note": "Annual billing is paid upfront and priced at ten monthly payments for twelve months. Allowances renew every month on your billing date and do not roll over.",
     "taxes_note": "Prices are in USD and exclude taxes.",
     "compare_link": "Compare every feature and estimate your price",

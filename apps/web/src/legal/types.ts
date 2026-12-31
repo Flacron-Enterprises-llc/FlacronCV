@@ -33,6 +33,24 @@ export interface LegalDocument {
   sections: LegalSection[];
 }
 
+/**
+ * Public English documents that are not part of the versioned legal set the
+ * acceptance modal records (EULA, security, help, status). Same block shape,
+ * so LegalDocumentView renders them; their own date, not LEGAL_VERSION.
+ */
+export const SITE_DOCS_LAST_UPDATED = 'December 31, 2026';
+
+export interface SiteDocument {
+  path: string;
+  title: string;
+  description: string;
+  lastUpdated: string;
+  /** Show the "English version is controlling" line (legal texts only). */
+  controlling: boolean;
+  preamble: LegalBlock[];
+  sections: LegalSection[];
+}
+
 export function p(text: string): LegalBlock {
   return { type: 'p', text };
 }
