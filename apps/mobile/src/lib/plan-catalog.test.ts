@@ -117,7 +117,9 @@ describe('plan catalog (five plans)', () => {
     for (const plan of PRICING_PLANS) expect(cellState('alertDelivery', plan, true)).toBe('provider_dependent');
     expect(featureState('documentCredits', false)).toBe('available');
     expect(featureState('alertItems', false)).toBe('coming_soon');
-    expect(cellState('alertIntelligence', 'business', true)).toBe('available');
+    // The Business workspace (organization level, staff seats, candidates) is built but not released.
+    expect(cellState('alertIntelligence', 'business', true)).toBe('coming_soon');
+    expect(featureState('staffSeats', true)).toBe('coming_soon');
     expect(cellState('alertIntelligence', 'free', true)).toBe('available');
   });
 

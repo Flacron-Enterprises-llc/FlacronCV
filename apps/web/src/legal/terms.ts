@@ -145,22 +145,23 @@ export const TERMS: LegalDocument = {
       p('Free Plan limits and availability may change.'),
     ]),
     section('7', '7. Paid Plans', [
-      p('FlacronCV may offer paid subscription plans including:'),
-      p('Pro Plan'),
-      p('Current displayed monthly price:'),
-      p('$29.99/month'),
-      p('Enterprise Plan'),
-      p('Current displayed monthly price:'),
-      p('$99.99/month'),
-      p('Annual pricing may also be offered.'),
+      p('FlacronCV offers a Free plan and these paid subscription plans, in US dollars:'),
+      ul([
+        'Starter: $21.99/month, or $219.90/year',
+        'Professional: $38.99/month, or $389.90/year',
+        'Career Pro: $68.99/month, or $689.90/year',
+        'Business: $208/month, or $2,080/year (sold on the FlacronCV website only)',
+      ]),
+      p('A yearly plan costs the same as ten monthly payments and is paid upfront.'),
+      p('Current plans, allowances and prices are listed at https://www.flacroncv.com/en/pricing.'),
       p(
         'The exact price, billing period, trial terms, features, limits, and applicable taxes displayed at checkout control the transaction.',
       ),
     ]),
     section('8', '8. Free Trials', [
-      p('FlacronCV may offer promotional free trials.'),
-      p('Current offers may include a:'),
-      p('7-day free trial'),
+      p(
+        'The Professional plan may include a 7-day free trial for a first-time subscriber moving from the Free plan, on monthly or yearly billing. A payment card is required to start it. Other plans do not include a free trial.',
+      ),
       p('Trial availability may be limited to eligible users.'),
       p('A user may not repeatedly create accounts to receive additional promotional trials.'),
       p(

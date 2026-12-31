@@ -5220,7 +5220,7 @@
     "estimate_date": "Estimate date",
     "catalog_version": "Catalog version",
     "contact_title": "Contact sales",
-    "contact_body": "Business is for organisations that support many candidates in a shared workspace. Tell us about seats, candidates or SSO. Your inquiry is saved for the FlacronCV team, and the message after sending says whether an email was also sent.",
+    "contact_body": "Business is for organisations that support many candidates in a shared workspace. Tell us about seats, candidates or SSO. Your inquiry is saved for the FlacronCV team, and the message after sending says whether an email was also sent. The shared workspace (staff seats, candidate queues and assignment) is rolling out and is not yet generally available.",
     "seats_prompt": "Need more seats or SSO?",
     "contact_name": "Name",
     "contact_email": "Work email",
@@ -5243,7 +5243,7 @@
       "starter": "Build a CV and track your applications",
       "professional": "Prepare stronger applications",
       "career_pro": "Advanced practice and career planning",
-      "business": "Support candidates in a shared workspace"
+      "business": "For teams that support candidates (shared workspace rolling out)"
     },
     "intel": {
       "basic": "Basic source details",
@@ -5352,7 +5352,7 @@
       "starter": "Build a CV and track your applications",
       "professional": "Prepare stronger applications",
       "career_pro": "Advanced practice and career planning",
-      "business": "Support candidates in a shared workspace"
+      "business": "For teams that support candidates (shared workspace rolling out)"
     },
     "text_sessions": "{count, plural, one {{amount} text session} other {{amount} text sessions}} a month",
     "voice_minutes": "{count, plural, one {{amount} voice minute} other {{amount} voice minutes}} a month",

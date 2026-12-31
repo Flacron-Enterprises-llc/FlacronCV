@@ -5220,7 +5220,7 @@
     "estimate_date": "Datum der Schätzung",
     "catalog_version": "Katalogversion",
     "contact_title": "Vertrieb kontaktieren",
-    "contact_body": "Business ist für Organisationen gedacht, die viele Kandidaten in einem gemeinsamen Arbeitsbereich begleiten. Erzähl uns, welche Plätze, Kandidaten oder welches SSO du brauchst. Deine Anfrage wird für das FlacronCV-Team gespeichert, und die Meldung nach dem Senden zeigt, ob zusätzlich eine E-Mail verschickt wurde.",
+    "contact_body": "Business ist für Organisationen gedacht, die viele Kandidaten in einem gemeinsamen Arbeitsbereich begleiten. Erzähl uns, welche Plätze, Kandidaten oder welches SSO du brauchst. Deine Anfrage wird für das FlacronCV-Team gespeichert, und die Meldung nach dem Senden zeigt, ob zusätzlich eine E-Mail verschickt wurde. Der gemeinsame Arbeitsbereich (Mitarbeiterplätze, Kandidaten-Warteschlangen und Zuweisung) wird gerade eingeführt und ist noch nicht allgemein verfügbar.",
     "seats_prompt": "Mehr Plätze oder SSO nötig?",
     "contact_name": "Name",
     "contact_email": "Geschäftliche E-Mail",
@@ -5243,7 +5243,7 @@
       "starter": "Lebenslauf erstellen und Bewerbungen verfolgen",
       "professional": "Stärkere Bewerbungen vorbereiten",
       "career_pro": "Fortgeschrittenes Training und Karriereplanung",
-      "business": "Kandidaten in einem gemeinsamen Arbeitsbereich begleiten"
+      "business": "Für Teams, die Kandidaten begleiten (gemeinsamer Arbeitsbereich wird eingeführt)"
     },
     "intel": {
       "basic": "Grundlegende Quellenangaben",
@@ -5352,7 +5352,7 @@
       "starter": "Lebenslauf erstellen und Bewerbungen verfolgen",
       "professional": "Stärkere Bewerbungen vorbereiten",
       "career_pro": "Fortgeschrittenes Training und Karriereplanung",
-      "business": "Kandidaten in einem gemeinsamen Arbeitsbereich begleiten"
+      "business": "Für Teams, die Kandidaten begleiten (gemeinsamer Arbeitsbereich wird eingeführt)"
     },
     "text_sessions": "{count, plural, one {{amount} Text-Session} other {{amount} Text-Sessions}} pro Monat",
     "voice_minutes": "{count, plural, one {{amount} Sprachminute} other {{amount} Sprachminuten}} pro Monat",

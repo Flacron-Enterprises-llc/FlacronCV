@@ -5220,7 +5220,7 @@
     "estimate_date": "Date de l'estimation",
     "catalog_version": "Version du catalogue",
     "contact_title": "Contacter les ventes",
-    "contact_body": "Entreprise s'adresse aux organisations qui accompagnent de nombreux candidats dans un espace partagé. Parlez-nous de vos besoins en sièges, en candidats ou en SSO. Votre demande est enregistrée pour l'équipe FlacronCV, et le message affiché après l'envoi indique si un e-mail a aussi été envoyé.",
+    "contact_body": "Entreprise s'adresse aux organisations qui accompagnent de nombreux candidats dans un espace partagé. Parlez-nous de vos besoins en sièges, en candidats ou en SSO. Votre demande est enregistrée pour l'équipe FlacronCV, et le message affiché après l'envoi indique si un e-mail a aussi été envoyé. L’espace partagé (postes d’équipe, files de candidats et attribution) est en cours de déploiement et n’est pas encore disponible pour tous.",
     "seats_prompt": "Besoin de plus de sièges ou de SSO ?",
     "contact_name": "Nom",
     "contact_email": "Courriel professionnel",
@@ -5243,7 +5243,7 @@
       "starter": "Créer un CV et suivre vos candidatures",
       "professional": "Préparer des candidatures plus solides",
       "career_pro": "Entraînement avancé et planification de carrière",
-      "business": "Accompagner des candidats dans un espace partagé"
+      "business": "Pour les équipes qui accompagnent des candidats (espace partagé en cours de déploiement)"
     },
     "intel": {
       "basic": "Détails de source de base",
@@ -5352,7 +5352,7 @@
       "starter": "Créer un CV et suivre vos candidatures",
       "professional": "Préparer des candidatures plus solides",
       "career_pro": "Entraînement avancé et plan de carrière",
-      "business": "Accompagner des candidats dans un espace partagé"
+      "business": "Pour les équipes qui accompagnent des candidats (espace partagé en cours de déploiement)"
     },
     "text_sessions": "{count, plural, one {{amount} séance écrite} other {{amount} séances écrites}} par mois",
     "voice_minutes": "{count, plural, one {{amount} minute vocale} other {{amount} minutes vocales}} par mois",

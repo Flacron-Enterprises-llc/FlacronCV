@@ -41,7 +41,7 @@ export const SECURITY: SiteDocument = {
         'Sign-in uses Firebase Authentication. FlacronCV does not store your password.',
         'The API verifies your sign-in token on every request and only returns data that belongs to your account.',
         'Database rules let a signed-in user read only their own records; changes are made by the FlacronCV API, not directly from the browser.',
-        'On the Business plan, staff roles decide what each person can see: a counselor sees only the candidates assigned to them, and a billing admin sees billing only.',
+        'In Business workspaces (rolling out), staff roles decide what each person can see: a counselor sees only the candidates assigned to them, and a billing admin sees billing only.',
         'The PostgreSQL database is not publicly accessible from the internet.',
       ]),
     ]),
