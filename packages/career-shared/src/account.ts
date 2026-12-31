@@ -8,14 +8,15 @@ export function isLaunchLocale(value: unknown): value is Locale {
 
 /**
  * The legal document versions a person accepts. V1 `apps/web/src/legal/types.ts`
- * `LEGAL_VERSION` is `2026-08-16` for all three, so a copied V1 acceptance
- * is current. Publishing a new document bumps its version here, in the same
+ * `LEGAL_VERSION` is `2027-01-01` for all three (Terms §7–8 were updated to
+ * the current plans and trial), so every earlier acceptance is stale and
+ * the person is asked again. Publishing a new document bumps its version here, in the same
  * change as the text.
  */
 export const LEGAL_VERSIONS = {
-  terms: '2026-08-16',
-  privacy: '2026-08-16',
-  disclaimer: '2026-08-16',
+  terms: '2027-01-01',
+  privacy: '2027-01-01',
+  disclaimer: '2027-01-01',
 } as const;
 
 export type LegalDocument = keyof typeof LEGAL_VERSIONS;

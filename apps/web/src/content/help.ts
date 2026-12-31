@@ -51,7 +51,7 @@ export const HELP: SiteDocument = {
     ]),
     section('career-tools', 'Career tools on paid plans', [
       p(
-        'Paid plans add career tools such as opportunity alerts and saved searches, interview practice, skill reports and coaching, within each plan\u2019s monthly allowance. The pricing page marks each feature as available, coming soon or dependent on a connected provider. The Business plan adds a shared workspace in which staff support candidates, with roles, invitations and assignment of candidates to counselors.',
+        'Paid plans add career tools such as opportunity alerts and saved searches, interview practice, skill reports and coaching, within each plan\u2019s monthly allowance. The pricing page marks each feature as available, coming soon or dependent on a connected provider. The Business plan\u2019s shared workspace, in which staff support candidates with roles, invitations and assignment, is rolling out and is not yet generally available.',
       ),
       p('Online checkout for paid plans is not open yet. To discuss a paid or Business plan, contact us.'),
     ]),

@@ -15,12 +15,12 @@ function flattenText(doc: { preamble: { type: string; text?: string; items?: str
 }
 
 describe('legal document versions', () => {
-  it('records 2026-08-16 on every published English document', () => {
+  it('records 2027-01-01 on every published English document', () => {
     expect(TERMS.version).toBe(LEGAL_VERSION);
     expect(DISCLAIMER.version).toBe(LEGAL_VERSION);
     expect(REFUND.version).toBe(LEGAL_VERSION);
     expect(COOKIES.version).toBe(LEGAL_VERSION);
-    expect(LEGAL_VERSION).toBe('2026-08-16');
+    expect(LEGAL_VERSION).toBe('2027-01-01');
   });
 
   it('keeps privacy pending until the client names AWS SES and OpenAI', () => {
@@ -93,5 +93,23 @@ describe('published legal text', () => {
 describe('terms of service', () => {
   it('ships all 30 numbered sections', () => {
     expect(TERMS.sections.filter((s) => /^\d+$/.test(s.id))).toHaveLength(30);
+  });
+});
+
+describe('plans and trial match the catalog', () => {
+  it('lists the current plan prices and no retired plan', () => {
+    for (const doc of [TERMS, REFUND]) {
+      const text = flattenText(doc);
+      for (const price of ['$21.99/month', '$38.99/month', '$68.99/month', '$208/month', '$219.90/year', '$2,080/year']) {
+        expect(text).toContain(price);
+      }
+      expect(text).not.toMatch(/\$29\.99|\$99\.99|Pro Plan|Enterprise Plan/);
+    }
+  });
+
+  it('offers the 7-day trial on Professional only', () => {
+    for (const doc of [TERMS, REFUND]) {
+      expect(flattenText(doc)).toMatch(/Professional plan[^.]*7-day free trial|7-day free trial[^.]*Professional/);
+    }
   });
 });

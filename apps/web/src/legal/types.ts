@@ -4,8 +4,8 @@
  * and is not stuffed into locale JSON (that would rot locale-untranslated).
  */
 
-export const LEGAL_VERSION = '2026-08-16';
-export const LEGAL_LAST_UPDATED = 'August 16, 2026';
+export const LEGAL_VERSION = '2027-01-01';
+export const LEGAL_LAST_UPDATED = 'January 1, 2027';
 
 export const CONTROLLING_VERSION =
   'The English version of these legal terms is the official and controlling version. Any translation is provided for convenience only.';

@@ -5220,7 +5220,7 @@
     "estimate_date": "Fecha de la estimación",
     "catalog_version": "Versión del catálogo",
     "contact_title": "Contactar con ventas",
-    "contact_body": "Negocios es para organizaciones que acompañan a muchos candidatos en un espacio compartido. Cuéntanos qué necesitas en puestos, candidatos o SSO. Tu consulta se guarda para el equipo de FlacronCV, y el mensaje que aparece tras enviarla indica si también se envió un correo.",
+    "contact_body": "Negocios es para organizaciones que acompañan a muchos candidatos en un espacio compartido. Cuéntanos qué necesitas en puestos, candidatos o SSO. Tu consulta se guarda para el equipo de FlacronCV, y el mensaje que aparece tras enviarla indica si también se envió un correo. El espacio compartido (puestos de personal, colas de candidatos y asignación) se está desplegando y aún no está disponible de forma general.",
     "seats_prompt": "¿Necesitas más puestos o SSO?",
     "contact_name": "Nombre",
     "contact_email": "Correo del trabajo",
@@ -5243,7 +5243,7 @@
       "starter": "Crear un CV y seguir tus candidaturas",
       "professional": "Prepara candidaturas más sólidas",
       "career_pro": "Práctica avanzada y planificación profesional",
-      "business": "Acompaña a candidatos en un espacio compartido"
+      "business": "Para equipos que acompañan a candidatos (espacio compartido en despliegue)"
     },
     "intel": {
       "basic": "Datos básicos de la fuente",
@@ -5352,7 +5352,7 @@
       "starter": "Crear un CV y seguir tus candidaturas",
       "professional": "Preparar candidaturas más sólidas",
       "career_pro": "Práctica avanzada y planificación profesional",
-      "business": "Acompañar a candidatos en un espacio compartido"
+      "business": "Para equipos que acompañan a candidatos (espacio compartido en despliegue)"
     },
     "text_sessions": "{count, plural, one {{amount} sesión escrita} other {{amount} sesiones escritas}} al mes",
     "voice_minutes": "{count, plural, one {{amount} minuto de voz} other {{amount} minutos de voz}} al mes",

@@ -20,9 +20,9 @@ vi.mock('./api', () => ({
 }));
 
 const current = {
-  termsVersion: '2026-08-16',
-  privacyVersion: '2026-08-16',
-  disclaimerVersion: '2026-08-16',
+  termsVersion: '2027-01-01',
+  privacyVersion: '2027-01-01',
+  disclaimerVersion: '2027-01-01',
 };
 
 const SRC = join(__dirname, '..');

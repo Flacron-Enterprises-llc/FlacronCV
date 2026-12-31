@@ -97,7 +97,7 @@ describe('IdentityService', () => {
       const p = await identities.principal(identity('legal-accept'));
       const legal = await identities.acceptLegal(p, ACCEPT_ALL);
       expect(legal.needsAcceptance).toBe(false);
-      expect(legal.accepted).toMatchObject({ termsVersion: '2026-08-16', acceptedAt: new Date('2026-10-16T09:00:00Z') });
+      expect(legal.accepted).toMatchObject({ termsVersion: '2027-01-01', acceptedAt: new Date('2026-10-16T09:00:00Z') });
     });
 
     it('re-consent overwrites the one row', async () => {

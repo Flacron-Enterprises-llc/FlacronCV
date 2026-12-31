@@ -38,7 +38,7 @@ const me = {
   billingAccountId: 'b',
   planId: 'free',
   legal: {
-    required: { terms: '2026-08-16', privacy: '2026-08-16', disclaimer: '2026-08-16' },
+    required: { terms: '2027-01-01', privacy: '2027-01-01', disclaimer: '2027-01-01' },
     accepted: null,
     needsAcceptance: false,
   },

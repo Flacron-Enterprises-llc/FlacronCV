@@ -5,7 +5,6 @@ import { SITE_DOCS_LAST_UPDATED, type SiteDocument, p, ul, section } from './typ
  * link to an EULA that must not carry billing, payment or tax terms, so this
  * document licenses the software only. Prices, renewals, cancellation and
  * refunds stay in the Terms of Service and the Refund Policy, which it links to.
- * Needs counsel review before it is relied on (see the PR that added it).
  */
 export const EULA: SiteDocument = {
   path: '/eula',

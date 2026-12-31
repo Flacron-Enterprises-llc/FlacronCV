@@ -24,7 +24,7 @@ describe('DELETE_ACCOUNT copy', () => {
     expect(DELETE_ACCOUNT.lastUpdated).toBe('August 28, 2026');
     expect(DELETE_ACCOUNT_LAST_UPDATED).toBe('August 28, 2026');
     expect(DELETE_ACCOUNT.lastUpdated).not.toBe(LEGAL_LAST_UPDATED);
-    expect(LEGAL_VERSION).toBe('2026-08-16');
+    expect(LEGAL_VERSION).toBe('2027-01-01');
     expect(DELETE_ACCOUNT).not.toHaveProperty('version');
     expect(LEGAL_VERSION_MAP).not.toHaveProperty('delete-account');
     expect(LEGAL_VERSION_MAP).not.toHaveProperty('deleteAccount');

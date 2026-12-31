@@ -1,14 +1,14 @@
 /**
  * Legal document version stamps for POST /legal/acceptances.
  *
- * Copied from apps/web/src/legal/types.ts `LEGAL_VERSION` ('2026-08-16').
+ * Copied from apps/web/src/legal/types.ts `LEGAL_VERSION` ('2027-01-01').
  * Will drift when web bumps that constant — update this file in the same
  * change. Do not move versions into shared-types in this task.
  *
  * privacyVersion is recorded even though Privacy Policy section 4 is still
  * awaiting the client (same deliberate gap as web). See PROJECT_PROGRESS §8.
  */
-export const LEGAL_VERSION = '2026-08-16';
+export const LEGAL_VERSION = '2027-01-01';
 
 export const LEGAL_PATHS = {
   terms: '/terms-of-service',

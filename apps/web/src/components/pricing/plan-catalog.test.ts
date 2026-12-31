@@ -38,6 +38,10 @@ describe('plan catalog', () => {
     // Advanced alert intelligence and push/Telegram delivery, per plan.
     expect(cellState('alertIntelligence', 'professional', true)).toBe('available');
     expect(cellState('alertIntelligence', 'career_pro', true)).toBe('available');
+    // The Business workspace is built but not released (staffSeats switch off).
+    expect(cellState('alertIntelligence', 'business', true)).toBe('coming_soon');
+    expect(featureState('staffSeats', true)).toBe('coming_soon');
+    expect(featureState('activeCandidates', true)).toBe('coming_soon');
     // Alert delivery beyond the in-app alert centre needs the mailer and push/Telegram adapters.
     expect(cellState('alertDelivery', 'starter', true)).toBe('provider_dependent');
     expect(cellState('alertDelivery', 'professional', true)).toBe('provider_dependent');

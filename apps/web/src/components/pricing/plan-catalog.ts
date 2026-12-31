@@ -126,11 +126,18 @@ export const FEATURE_STATE: Partial<Record<ComparisonRow, FeatureState>> = {
   // alertDelivery: in-app works; email needs the mailer and push/Telegram have no adapter yet.
   alertDelivery: 'provider_dependent',
   assistedForms: 'coming_soon',
+  // Business workspace: built (career-server BusinessService, /career/business), but its
+  // operator switch `staffSeats` is phase 4 (off) and cannot be shown to be on in
+  // production. Flip both rows, and the organization level below, when it is released.
+  staffSeats: 'coming_soon',
+  activeCandidates: 'coming_soon',
 };
 
 /** Per-level states for rows whose value is a level rather than a count. */
 const LEVEL_STATE: Partial<Record<ComparisonRow, Partial<Record<string, FeatureState>>>> = {
-  // alertIntelligence: every level is built (advanced goal/action links; Business organization queue and assignment).
+  // alertIntelligence: every level is built; the Business organization queue and assignment
+  // ride on the Business workspace switch (staffSeats), so that level reads coming soon with it.
+  alertIntelligence: { organization: 'coming_soon' },
   // alertDelivery: the whole row is provider_dependent (feeds; push/Telegram/immediate mail need their own provider too).
 };
 

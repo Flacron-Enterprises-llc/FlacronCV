@@ -8,8 +8,8 @@ const current = {
 };
 
 describe('legal acceptance', () => {
-  it('keeps V1 version 2026-08-16, so a copied acceptance is current', () => {
-    expect(LEGAL_VERSIONS).toEqual({ terms: '2026-08-16', privacy: '2026-08-16', disclaimer: '2026-08-16' });
+  it('matches V1 version 2027-01-01, so an acceptance of the current V1 text is current', () => {
+    expect(LEGAL_VERSIONS).toEqual({ terms: '2027-01-01', privacy: '2027-01-01', disclaimer: '2027-01-01' });
     expect(needsLegalAcceptance(current, 'migrated')).toBe(false);
   });
 
