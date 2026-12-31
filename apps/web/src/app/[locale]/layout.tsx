@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { Inter, Merriweather, Playfair_Display, Roboto, Lora, Open_Sans, Montserrat } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations } from 'next-intl/server';
 import { AuthProvider } from '@/providers/AuthProvider';
@@ -13,14 +12,7 @@ import AnalyticsProvider from '@/providers/AnalyticsProvider';
 import { Toaster } from 'sonner';
 import { IS_MIRROR, SITE_URL } from '@/lib/seo';
 import '@/styles/globals.css';
-
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
-const merriweather = Merriweather({ weight: ['300', '400', '700'], subsets: ['latin'], variable: '--font-merriweather' });
-const playfair = Playfair_Display({ subsets: ['latin'], variable: '--font-playfair' });
-const roboto = Roboto({ weight: ['300', '400', '500', '700'], subsets: ['latin'], variable: '--font-roboto' });
-const lora = Lora({ subsets: ['latin'], variable: '--font-lora' });
-const openSans = Open_Sans({ subsets: ['latin'], variable: '--font-opensans' });
-const montserrat = Montserrat({ subsets: ['latin'], variable: '--font-montserrat' });
+import { inter, merriweather, playfair, roboto, lora, openSans, montserrat } from '@/fonts';
 
 const RTL_LOCALES = ['ar', 'ur'];
 
