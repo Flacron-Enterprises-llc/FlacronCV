@@ -1,5 +1,6 @@
 import { Body, Controller, ForbiddenException, Get, HttpCode, NotFoundException, Param, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiExcludeController } from '@nestjs/swagger';
+import type { CV } from '@flacroncv/shared-types';
 import { CVService } from '../cv/cv.service';
 import { AIService } from '../ai/ai.service';
 import { CoverLetterService } from '../cover-letter/cover-letter.service';
@@ -75,7 +76,7 @@ export class AgentController {
   async listCvs(@CurrentUser() user: AgentUser, @Query('limit') limit?: number) {
     const page = await this.cvs.listByUser(user.uid, 1, Math.min(Number(limit) || 20, 50));
     return {
-      items: page.items.map((cv) => ({
+      items: (page.items as CV[]).map((cv) => ({
         id: cv.id,
         title: cv.title,
         headline: cv.personalInfo?.headline || null,
