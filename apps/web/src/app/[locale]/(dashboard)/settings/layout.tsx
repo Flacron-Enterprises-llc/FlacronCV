@@ -3,7 +3,7 @@
 import { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/routing';
-import { User, CreditCard, Database } from 'lucide-react';
+import { User, CreditCard, Database, KeyRound } from 'lucide-react';
 import { useCareerAccess } from '@/components/career/CareerServices';
 import { cn } from '@/lib/utils';
 
@@ -29,6 +29,13 @@ export default function SettingsLayout({ children }: SettingsLayoutProps) {
       label: t('nav.billing'),
       icon: CreditCard,
       exact: false,
+    },
+    // Personal API keys for agent tools (IBM watsonx Orchestrate).
+    {
+      href: '/settings/api-keys' as const,
+      label: t('nav.apiKeys'),
+      icon: KeyRound,
+      exact: true,
     },
     // Export and erase of career data; only for people with the career pages.
     ...(careerAccess.data?.enabled

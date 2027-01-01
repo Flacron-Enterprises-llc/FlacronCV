@@ -802,7 +802,8 @@
     "title": "Einstellungen",
     "nav": {
       "profile": "Profil",
-      "billing": "Abrechnung"
+      "billing": "Abrechnung",
+      "apiKeys": "API-Schlüssel"
     },
     "profile": {
       "title": "Profilinformationen",
@@ -910,6 +911,32 @@
       "removed": "Profilbild entfernt.",
       "alt": "Avatar",
       "change": "Profilbild ändern"
+    },
+    "apiKeys": {
+      "title": "API-Schlüssel",
+      "intro": "Mit persönlichen API-Schlüsseln können Tools wie IBM watsonx Orchestrate FlacronCV für Sie nutzen. Ein Schlüssel kann nur Ihre Lebensläufe lesen, einen Lebenslauf mit einer Stellenanzeige abgleichen und Anschreiben-Entwürfe in Ihrem Konto speichern. Er versendet nie etwas.",
+      "guide": "Einrichtungsanleitung für IBM watsonx Orchestrate lesen",
+      "nameLabel": "Name des Schlüssels",
+      "namePlaceholder": "Zum Beispiel: watsonx Orchestrate",
+      "create": "Schlüssel erstellen",
+      "limit": "Sie können bis zu {max} aktive Schlüssel haben.",
+      "created": "Kopieren Sie Ihren Schlüssel jetzt. Er wird nur einmal angezeigt und kann nicht wiederhergestellt werden.",
+      "copy": "Kopieren",
+      "copied": "Schlüssel kopiert",
+      "copyError": "Kopieren fehlgeschlagen. Markieren Sie den Schlüssel und kopieren Sie ihn selbst.",
+      "done": "Fertig",
+      "listTitle": "Ihre Schlüssel",
+      "empty": "Sie haben noch keine API-Schlüssel.",
+      "createdOn": "Erstellt am {date}",
+      "lastUsed": "Zuletzt verwendet am {date}",
+      "neverUsed": "Noch nie verwendet",
+      "revoked": "Widerrufen",
+      "revoke": "Widerrufen",
+      "revokeConfirm": "Diesen Schlüssel widerrufen? Tools, die ihn nutzen, funktionieren sofort nicht mehr.",
+      "revokedToast": "Schlüssel widerrufen",
+      "loadError": "Ihre API-Schlüssel konnten nicht geladen werden.",
+      "createError": "Der Schlüssel konnte nicht erstellt werden.",
+      "revokeError": "Der Schlüssel konnte nicht widerrufen werden."
     }
   },
   "billing": {

@@ -1,0 +1,14 @@
+# Product settings for the Partner Center agent package. Read by build-package.sh and finalize_package.py.
+# Same layout as the FlacronLead package that passed Partner Center validation (ADK 2.19.1).
+# Partner Center programmatic name: flacroncv-agent (= IBM_SERVICE_NAME in apps/api/src/modules/agent/ibm-broker.controller.ts).
+app_id: flacroncv                         # Orchestrate connection app id (per-member API key)
+display_name: FlacronCV
+offering: flacroncv_agent
+agent: flacroncv_agent
+publisher: Flacron Enterprises LLC
+domain: Productivity                      # offering domain; FlacronLead used "Sales". Confirm the accepted value in the validator.
+agent_tags: [HR, Careers, CV, Cover letters]
+tool_tags: [HR]
+openapi_url: https://api.flacroncv.com/api/v1/agent/openapi.json
+connection_description: FlacronCV personal API key (fcv_..., header x-api-key), created at https://www.flacroncv.com/en/settings/api-keys
+documentation_link: https://www.flacroncv.com/en/docs/ibm-watsonx-orchestrate

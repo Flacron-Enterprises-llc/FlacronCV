@@ -1,0 +1,16 @@
+# API-key connection for the FlacronCV tools. Each user brings their own personal API key
+# (FlacronCV → Settings → API keys), so credentials are per member and every call reaches only that user's documents.
+spec_version: v1
+kind: connection
+app_id: flacroncv
+environments:
+  draft:
+    kind: api_key
+    type: member
+    server_url: https://api.flacroncv.com
+    name: x-api-key
+  live:
+    kind: api_key
+    type: member
+    server_url: https://api.flacroncv.com
+    name: x-api-key

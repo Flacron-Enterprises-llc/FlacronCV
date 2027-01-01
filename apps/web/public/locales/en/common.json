@@ -802,7 +802,8 @@
     "title": "Settings",
     "nav": {
       "profile": "Profile",
-      "billing": "Billing"
+      "billing": "Billing",
+      "apiKeys": "API keys"
     },
     "profile": {
       "title": "Profile Information",
@@ -910,6 +911,32 @@
       "removed": "Profile picture removed.",
       "alt": "Avatar",
       "change": "Change profile picture"
+    },
+    "apiKeys": {
+      "title": "API keys",
+      "intro": "Personal API keys let tools such as IBM watsonx Orchestrate use FlacronCV for you. A key can only read your CVs, check a CV against a job advert and save cover letter drafts in your account. It never sends anything.",
+      "guide": "Read the IBM watsonx Orchestrate setup guide",
+      "nameLabel": "Key name",
+      "namePlaceholder": "For example: watsonx Orchestrate",
+      "create": "Create key",
+      "limit": "You can have up to {max} active keys.",
+      "created": "Copy your key now. It is shown only once and cannot be recovered.",
+      "copy": "Copy",
+      "copied": "Key copied",
+      "copyError": "Could not copy. Select the key and copy it yourself.",
+      "done": "Done",
+      "listTitle": "Your keys",
+      "empty": "You have no API keys yet.",
+      "createdOn": "Created {date}",
+      "lastUsed": "Last used {date}",
+      "neverUsed": "Never used",
+      "revoked": "Revoked",
+      "revoke": "Revoke",
+      "revokeConfirm": "Revoke this key? Tools using it stop working at once.",
+      "revokedToast": "Key revoked",
+      "loadError": "Could not load your API keys.",
+      "createError": "Could not create the key.",
+      "revokeError": "Could not revoke the key."
     }
   },
   "billing": {

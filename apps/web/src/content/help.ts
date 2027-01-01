@@ -55,6 +55,11 @@ export const HELP: SiteDocument = {
       ),
       p('Online checkout for paid plans is not open yet. To discuss a paid or Business plan, contact us.'),
     ]),
+    section('api-and-agents', 'API keys and IBM watsonx Orchestrate', [
+      p(
+        'You can create a personal API key in Settings \u2192 API keys and use it with the FlacronCV Career Documents Agent in IBM watsonx Orchestrate, which lists your CVs, checks a CV against a job advert and saves cover letter drafts in your account. Guide: https://www.flacroncv.com/en/docs/ibm-watsonx-orchestrate.',
+      ),
+    ]),
     section('account', 'Account, billing and data', [
       ul([
         'Account settings, language and password: Settings in the Dashboard.',

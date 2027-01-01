@@ -46,6 +46,10 @@ export const AuditAction = {
   AI_GENERATION: 'AI_GENERATION',
   DOCUMENT_EXPORTED: 'DOCUMENT_EXPORTED',
 
+  // ── Personal API keys (agent tools, e.g. IBM watsonx Orchestrate) ─────────
+  API_KEY_CREATED: 'API_KEY_CREATED',
+  API_KEY_REVOKED: 'API_KEY_REVOKED',
+
   // ── Admin (pre-existing values — do not rename) ───────────────────────────
   ADMIN_USER_UPDATED: 'ADMIN_USER_UPDATED',
   ADMIN_TICKET_REPLIED: 'ADMIN_TICKET_REPLIED',

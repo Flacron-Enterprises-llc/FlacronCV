@@ -81,3 +81,8 @@ Run `aws ecs update-service … --task-definition flacroncv-api:89`. Revision `:
 1. **Rotate each credential** in Phase C order, one per deployment: update the secret, then `update-service --force-new-deployment`.
 2. **Do not delete or deactivate FlacronAI's key from here.** Tell FlacronAI's owner that FlacronCV no longer uses `…MK5P`; the decision is theirs.
 3. **Retire the old role.** Detach and delete `flacroncv-ses-service-role` once nothing references it. Have the account admin confirm that first.
+
+**2027-01-01: IBM Cloud broker settings.** Secret `flacroncv/production/ibm-osb` (ARN suffix `-JSeyrE`; keys
+`IBM_BROKER_USERNAME`, `IBM_BROKER_PASSWORD`, `IBM_SERVICE_ID`, `IBM_FREE_PLAN_ID`) added to
+`read-flacroncv-api-secret` and referenced by revision `flacroncv-api:132` (= `:130` + those four `secrets`; rollback `:130`).
+Runbook: `docs/IBM_PARTNER_CENTER.md`.
