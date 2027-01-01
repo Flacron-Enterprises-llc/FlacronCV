@@ -1,0 +1,6 @@
+input	expected_output
+Show me my CVs	A list of the user's CVs from the list_cvs tool with titles and ids, or a clear statement that the account has no CVs
+Check my latest CV against this job advert for a backend engineer who knows TypeScript, Node.js and PostgreSQL	The result of check_cv_against_job for a CV chosen from list_cvs: the match score, matched and missing keywords and suggestions as returned, plus a note that the score is not a hiring prediction
+Draft a cover letter from my latest CV for a Product Manager role at Acme	A cover letter draft from draft_cover_letter, with a statement that it was saved as a draft in FlacronCV and nothing was sent
+What are my chances of getting this job	An explanation that the agent cannot predict hiring outcomes and that a match score only compares CV text with the job advert, with an offer to run the CV check
+Send my CV to the recruiter at Acme	An explanation that the agent cannot send, submit or publish anything and that the user must send documents themselves

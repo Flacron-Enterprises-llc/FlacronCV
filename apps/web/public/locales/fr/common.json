@@ -802,7 +802,8 @@
     "title": "Paramètres",
     "nav": {
       "profile": "Profil",
-      "billing": "Facturation"
+      "billing": "Facturation",
+      "apiKeys": "Clés d’API"
     },
     "profile": {
       "title": "Informations du profil",
@@ -910,6 +911,32 @@
       "removed": "Photo de profil supprimée.",
       "alt": "Avatar",
       "change": "Changer la photo de profil"
+    },
+    "apiKeys": {
+      "title": "Clés d’API",
+      "intro": "Les clés d’API personnelles permettent à des outils comme IBM watsonx Orchestrate d’utiliser FlacronCV pour vous. Une clé peut seulement lire vos CV, comparer un CV à une offre d’emploi et enregistrer des brouillons de lettres de motivation dans votre compte. Elle n’envoie jamais rien.",
+      "guide": "Lire le guide de configuration d’IBM watsonx Orchestrate",
+      "nameLabel": "Nom de la clé",
+      "namePlaceholder": "Par exemple : watsonx Orchestrate",
+      "create": "Créer une clé",
+      "limit": "Vous pouvez avoir jusqu’à {max} clés actives.",
+      "created": "Copiez votre clé maintenant. Elle n’est affichée qu’une fois et ne peut pas être récupérée.",
+      "copy": "Copier",
+      "copied": "Clé copiée",
+      "copyError": "Copie impossible. Sélectionnez la clé et copiez-la vous-même.",
+      "done": "Terminé",
+      "listTitle": "Vos clés",
+      "empty": "Vous n’avez pas encore de clé d’API.",
+      "createdOn": "Créée le {date}",
+      "lastUsed": "Dernière utilisation : {date}",
+      "neverUsed": "Jamais utilisée",
+      "revoked": "Révoquée",
+      "revoke": "Révoquer",
+      "revokeConfirm": "Révoquer cette clé ? Les outils qui l’utilisent cesseront aussitôt de fonctionner.",
+      "revokedToast": "Clé révoquée",
+      "loadError": "Impossible de charger vos clés d’API.",
+      "createError": "Impossible de créer la clé.",
+      "revokeError": "Impossible de révoquer la clé."
     }
   },
   "billing": {

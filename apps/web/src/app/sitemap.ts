@@ -38,6 +38,7 @@ const ENGLISH_DOCUMENT_PATHS = [
   '/security',
   '/help',
   '/status',
+  '/docs/ibm-watsonx-orchestrate',
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

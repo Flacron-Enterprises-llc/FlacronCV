@@ -32,6 +32,7 @@ describe('sitemap', () => {
       '/security',
       '/help',
       '/status',
+      '/docs/ibm-watsonx-orchestrate',
     ]) {
       const matches = entries.filter((e) => e.url.endsWith(path));
       expect(matches).toHaveLength(1);
